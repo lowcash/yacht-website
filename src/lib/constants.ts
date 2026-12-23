@@ -39,7 +39,7 @@ export const COMPANY_INFO = {
     'Professional yacht support services in Thailand. Provisioning, logistics, maintenance, bunkering, and yacht management in Phuket, Krabi, and Koh Samui.',
   analyticsDisclosure:
     'This site uses anonymous Vercel Web Analytics for aggregate visit statistics without advertising cookies.',
-  email: 'pinkladyyachtingservices@gmail.com',
+  email: 'info@pinkladyphuket.com',
   phone: '+66851904836',
   phoneDisplay: '+66 85 190 4836',
   whatsappNumber: '66851904836',
