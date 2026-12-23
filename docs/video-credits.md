@@ -24,3 +24,7 @@ No free footage of rope or rigging close-ups, deck hardware or a crew at work wi
 ## Second source search (2026-11-16)
 
 Mixkit (Mixkit Stock Video Free License read on clip pages: 4680, 5377, 5378, 4692, 40075, 40078, 40098; Restricted License on 47193, 27539, 7060, 33834, 11938), Coverr ("Free Commercial Rights" label read, but file URLs not reachable without the site UI) and Wikimedia Commons (no matching videos) were checked. No Mixkit clip is a luxury superyacht: results are dark Cabo bay shots, a people-filled catamaran, a silhouette sunset and a cluttered Phi Phi town aerial, none better than the current shots. Pixabay search pages and API answered HTTP 403/400 to automated requests this time, so no further Pixabay searches were possible. The current loop is kept unchanged.
+
+## Revision 2026-12-24 (3-shot loop)
+
+Author feedback: the superyacht (224160, dark hull, too large for the company's mid-size fleet) is removed, and the white motor yacht (106066) appeared twice, so it is kept once only. Current loop: 3 shots from the previous master (no new source files; Pixabay and Pexels pages answered 403, no free mid-size replacement with a readable licence was found). Shots: 106066 white motor yacht underway (master 4.0-6.5 s), 237117 sailing yacht on turquoise water (master 7.6-10.3 s), 332778 Phuket bay with sailing boats (master 11.0-13.5 s). Each shot slowed to 0.7x, 0.5 s cross-fades including the loop point, 10.0 s, 24 fps, no audio. Poster updated (first frame). Licence of all three is the Pixabay Content License as above.
