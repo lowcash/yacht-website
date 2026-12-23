@@ -28,3 +28,25 @@ Mixkit (Mixkit Stock Video Free License read on clip pages: 4680, 5377, 5378, 46
 ## Revision 2026-12-24 (3-shot loop)
 
 Author feedback: the superyacht (224160, dark hull, too large for the company's mid-size fleet) is removed, and the white motor yacht (106066) appeared twice, so it is kept once only. Current loop: 3 shots from the previous master (no new source files; Pixabay and Pexels pages answered 403, no free mid-size replacement with a readable licence was found). Shots: 106066 white motor yacht underway (master 4.0-6.5 s), 237117 sailing yacht on turquoise water (master 7.6-10.3 s), 332778 Phuket bay with sailing boats (master 11.0-13.5 s). Each shot slowed to 0.7x, 0.5 s cross-fades including the loop point, 10.0 s, 24 fps, no audio. Poster updated (first frame). Licence of all three is the Pixabay Content License as above.
+
+## Revision 2026-12-24 (six-shot loop, Pexels added)
+
+Author downloaded the clips from Pexels by hand. Licence: Pexels License (free to use, commercial use allowed, no attribution required; clips may be modified; not allowed: selling the unaltered clip or standalone, or implying endorsement by people or brands shown). Clip pages: https://www.pexels.com/video/<id>/ (the author's download list held the files; the uploader names were not recorded).
+
+Loop: 19.3 s, 24 fps, 1920x1080, no audio, 0.5 s cross-fades, including the loop point (the last 0.5 s is a cross-fade into the first frame, so the last frame is the first frame). Shot order and source time (cut ranges):
+
+| #   | Source                                 | Licence          | Used (source time)                                                 | Length |
+| --- | -------------------------------------- | ---------------- | ------------------------------------------------------------------ | ------ |
+| 1   | Pexels 6346159, traditional sailing yacht, aerial | Pexels License | 0.5-7.0 s                                                | 6.5 s  |
+| 2   | Pixabay 106066, white motor yacht underway (current hero, 0.7x)   | Pixabay Content License | hero 0.0-2.4 s                            | 2.4 s  |
+| 3   | Pixabay 237117, sailing yacht on turquoise water (current hero, 0.7x) | Pixabay Content License | hero 3.4-5.9 s                        | 2.5 s  |
+| 4   | Pexels 15445798, small sports motorboat (about 6-8 m) | Pexels License | 0.0-2.0 s, slowed to 0.8x (setpts 1.25)                         | 2.5 s  |
+| 5   | Pixabay 332778, Phuket bay with sailing boats (current hero, 0.7x) | Pixabay Content License | hero 7.1-9.2 s                         | 2.1 s  |
+| 6   | Pexels 15560808, small white boat from above (about 5-6 m) | Pexels License | 4.0-9.8 s                                               | 5.8 s  |
+| pre-roll | Pexels 6346159 (loop seam, not shown as a separate shot) | Pexels License | 0.0-0.5 s                                                  | 0.5 s  |
+
+Alternation: sailing, motor, sailing, motor, sailing, motor, back to sailing. Shots 2, 3 and 5 are cut from the previous 10 s hero, so they keep its 0.7x speed and its grade; shots 1, 4, 6 are graded with `eq` (contrast 1.04, saturation 1.05) and `hqdn3d` (light), like the earlier masters.
+
+Shots 4 and 6 are small boats, not mid-size yachts (the brief was 12-24 m motor yachts and catamarans). Shot 4 has people in the cockpit and shot 6 is a small tender-sized boat. Shot 4 is cut before the camera boat's stern and outboard come into view. Shot 6 starts once the boat is fully in frame. These were the author's choice and are kept on that basis; replace them if a mid-size clip with a readable licence is found.
+
+Output: H.264 1080p (6.6 MB), VP9 1080p WebM (2.5 MB), H.264 720p (2.5 MB); the poster (AVIF/WebP) is the first frame of the 1080 MP4 (sailing yacht, aerial). Contact sheets: ~/Agent OS/screenshots/2026-12-24-yacht-website-stock/.
