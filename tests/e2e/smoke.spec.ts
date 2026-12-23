@@ -27,12 +27,12 @@ test.describe('Smoke — page load', () => {
   })
 
   test('head metadata stays canonical and free of duplicate JSON-LD blocks', async ({ page }) => {
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://pinkladyyachtingservices.com/')
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://pinkladyphuket.com/')
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest')
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
-      'https://pinkladyyachtingservices.com/og-image.png',
+      'https://pinkladyphuket.com/og-image.png',
     )
 
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1)

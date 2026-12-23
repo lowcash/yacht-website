@@ -42,7 +42,7 @@ Tests run against a production preview build on port 3103 to avoid port conflict
 
 ## Production
 
-Production URL: [https://pinkladyyachtingservices.com](https://pinkladyyachtingservices.com)  
+Production URL: [https://pinkladyphuket.com](https://pinkladyphuket.com)  
 Current deployment target: Vercel
 
 **Author**: Lowcash  
