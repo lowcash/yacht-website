@@ -1,7 +1,7 @@
 PINK LADY
 Website & Brand Implementation Brief
 FINAL WORKING DOCUMENT
-This document should be used as the reference for redesigning the existing website while keeping the existing domain: pinkladyyachtingservices.com
+This document should be used as the reference for redesigning the existing website while keeping the existing domain: pinkladyphuket.com
 
 1. Overall Direction
    Keep:
@@ -112,7 +112,7 @@ To become one of Thailand's most trusted yacht support and concierge companies.
    Business Email
 
 Business email to create:
-info@pinkladyyachtingservices.com
+info@pinkladyphuket.com
 
 9. Brochure Instructions
    The brochure must follow exactly the same three service pillars:
@@ -124,11 +124,11 @@ Use the same colours, logo and wording as the website.
 
 10. Business Email
     Primary email:
-    info@pinkladyyachtingservices.com
+    info@pinkladyphuket.com
 
 Recommended additional emails:
-support@pinkladyyachtingservices.com
-bookings@pinkladyyachtingservices.com
+support@pinkladyphuket.com
+bookings@pinkladyphuket.com
 
 All emails may forward to the same inbox.
 

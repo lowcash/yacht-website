@@ -1,6 +1,6 @@
 import { Anchor, Banknote, FileCheck, Fuel, Handshake, Package, Ship, Wrench } from 'lucide-react'
 
-const SITE_URL = 'https://pinkladyyachtingservices.com'
+const SITE_URL = 'https://pinkladyphuket.com'
 
 export const SECTION_IDS = ['hero', 'services', 'about', 'contact'] as const
 export type SectionId = (typeof SECTION_IDS)[number]
