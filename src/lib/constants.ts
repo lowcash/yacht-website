@@ -11,7 +11,7 @@ export const COMPANY_INFO = {
   tagline: 'Premium Yachting Support Services in Thailand',
   analyticsDisclosure:
     'This site uses anonymous Vercel Web Analytics for aggregate visit statistics without advertising cookies.',
-  email: 'pinkladyyachtingservices@gmail.com',
+  email: 'info@pinkladyphuket.com',
   phone: '+66851904836',
   phoneDisplay: '+66 85 190 4836',
   address: '141, 2, Mai Khao, Thalang District, Phuket 83110, Thailand',
