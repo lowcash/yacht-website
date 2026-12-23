@@ -49,7 +49,9 @@ export default function App() {
           <div className='wrap hero-copy'>
             <p className='eyebrow'>Yacht support services</p>
             <h1 className='h-xl'>Your premier partner for seamless yachting in Thailand</h1>
-            <p className='lead'>Local expertise and a trusted network, so you can focus on enjoying your voyage while we handle the rest.</p>
+            <p className='lead'>
+              Local expertise and a trusted network, so you can focus on enjoying your voyage while we handle the rest.
+            </p>
             <p className='quote'>&ldquo;Effortless cruising, exceptional local care.&rdquo;</p>
           </div>
         </div>
@@ -86,7 +88,10 @@ export default function App() {
             </p>
             <div className='serve-photos'>
               <figure className='tall'>
-                <img src='/img/yacht/coverage-tall.jpg' alt='Aerial view of small white boats on deep turquoise water' />
+                <img
+                  src='/img/yacht/coverage-tall.jpg'
+                  alt='Aerial view of small white boats on deep turquoise water'
+                />
               </figure>
               <figure className='wide'>
                 <img

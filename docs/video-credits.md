@@ -35,15 +35,15 @@ Author downloaded the clips from Pexels by hand. Licence: Pexels License (free t
 
 Loop: 19.3 s, 24 fps, 1920x1080, no audio, 0.5 s cross-fades, including the loop point (the last 0.5 s is a cross-fade into the first frame, so the last frame is the first frame). Shot order and source time (cut ranges):
 
-| #   | Source                                 | Licence          | Used (source time)                                                 | Length |
-| --- | -------------------------------------- | ---------------- | ------------------------------------------------------------------ | ------ |
-| 1   | Pexels 6346159, traditional sailing yacht, aerial | Pexels License | 0.5-7.0 s                                                | 6.5 s  |
-| 2   | Pixabay 106066, white motor yacht underway (current hero, 0.7x)   | Pixabay Content License | hero 0.0-2.4 s                            | 2.4 s  |
-| 3   | Pixabay 237117, sailing yacht on turquoise water (current hero, 0.7x) | Pixabay Content License | hero 3.4-5.9 s                        | 2.5 s  |
-| 4   | Pexels 15445798, small sports motorboat (about 6-8 m) | Pexels License | 0.0-2.0 s, slowed to 0.8x (setpts 1.25)                         | 2.5 s  |
-| 5   | Pixabay 332778, Phuket bay with sailing boats (current hero, 0.7x) | Pixabay Content License | hero 7.1-9.2 s                         | 2.1 s  |
-| 6   | Pexels 15560808, small white boat from above (about 5-6 m) | Pexels License | 4.0-9.8 s                                               | 5.8 s  |
-| pre-roll | Pexels 6346159 (loop seam, not shown as a separate shot) | Pexels License | 0.0-0.5 s                                                  | 0.5 s  |
+| #        | Source                                                                | Licence                 | Used (source time)                      | Length |
+| -------- | --------------------------------------------------------------------- | ----------------------- | --------------------------------------- | ------ |
+| 1        | Pexels 6346159, traditional sailing yacht, aerial                     | Pexels License          | 0.5-7.0 s                               | 6.5 s  |
+| 2        | Pixabay 106066, white motor yacht underway (current hero, 0.7x)       | Pixabay Content License | hero 0.0-2.4 s                          | 2.4 s  |
+| 3        | Pixabay 237117, sailing yacht on turquoise water (current hero, 0.7x) | Pixabay Content License | hero 3.4-5.9 s                          | 2.5 s  |
+| 4        | Pexels 15445798, small sports motorboat (about 6-8 m)                 | Pexels License          | 0.0-2.0 s, slowed to 0.8x (setpts 1.25) | 2.5 s  |
+| 5        | Pixabay 332778, Phuket bay with sailing boats (current hero, 0.7x)    | Pixabay Content License | hero 7.1-9.2 s                          | 2.1 s  |
+| 6        | Pexels 15560808, small white boat from above (about 5-6 m)            | Pexels License          | 4.0-9.8 s                               | 5.8 s  |
+| pre-roll | Pexels 6346159 (loop seam, not shown as a separate shot)              | Pexels License          | 0.0-0.5 s                               | 0.5 s  |
 
 Alternation: sailing, motor, sailing, motor, sailing, motor, back to sailing. Shots 2, 3 and 5 are cut from the previous 10 s hero, so they keep its 0.7x speed and its grade; shots 1, 4, 6 are graded with `eq` (contrast 1.04, saturation 1.05) and `hqdn3d` (light), like the earlier masters.
 
