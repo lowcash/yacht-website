@@ -1,0 +1,7 @@
+{
+  "serve": "pnpm exec vite preview --host 127.0.0.1 --port {port} --strictPort",
+  "urls": [{ "path": "/" }],
+  "widths": [1280, 390],
+  "schemes": ["dark", "light"],
+  "ready": "/"
+}

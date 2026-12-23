@@ -1,25 +1,10 @@
 /**
  * Smoke tests for Pink Lady Yachting Services SPA.
- *
- * Verify that the core sections render, the navigation functions, and
- * the floating action buttons are positioned within the layout grid
- * (not anchored to the raw viewport edge on wide screens).
- *
- * Run against the Vite preview server: pnpm run preview (port 4173)
+ * Run against the Vite preview server on port 3103.
  */
-import { type Page, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-async function gotoHome(page: Page) {
-  await page.goto('/', { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('#hero')).toBeVisible()
-}
-
-function getServiceCard(page: Page) {
-  return page
-    .locator('#services div.cursor-pointer')
-    .filter({ has: page.locator('h3') })
-    .first()
-}
+import { getServiceCard, gotoHome } from './helpers'
 
 test.describe('Smoke — page load', () => {
   test.beforeEach(async ({ page }) => {
@@ -50,14 +35,45 @@ test.describe('Smoke — page load', () => {
     await expect(hero).toBeVisible()
   })
 
-  test('background video iframe is rendered with YouTube src', async ({ page }) => {
-    // YouTube iframe is injected after an 800 ms delay (isVideoReady guard).
-    // We wait for it to appear rather than polling after a fixed sleep.
-    const iframe = page.locator('#hero iframe[src*="youtube.com/embed"]')
-    await expect(iframe).toBeAttached({ timeout: 5000 })
-    const src = await iframe.getAttribute('src')
-    expect(src).toContain('autoplay=1')
-    expect(src).toContain('mute=1')
+  test('hero has the brand h1, a static tagline and no video embed', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/PINK LADY\s+YACHTING SERVICES/)
+    await expect(page.locator('.hero-tag')).not.toBeEmpty()
+    await expect(page.locator('#hero iframe')).toHaveCount(0)
+  })
+
+  test('hero poster is the prioritised LCP image and the loop video attaches', async ({ page }) => {
+    const poster = page.locator('#hero .hero-media img')
+    await expect(poster).toHaveAttribute('fetchpriority', 'high')
+    const video = page.locator('#hero video')
+    await expect(video).toHaveCount(1)
+    await expect(video).toHaveJSProperty('muted', true)
+    await expect(video).toHaveJSProperty('loop', true)
+  })
+
+  test('hero shows poster only under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(page.locator('#hero .hero-media img')).toBeAttached()
+    await expect(page.locator('#hero video')).toHaveCount(0)
+  })
+
+  test('only the route rail navigates sections (no side dots)', async ({ page }) => {
+    await expect(page.getByTestId('route-rail')).toHaveCount(1)
+    await expect(page.locator('[data-testid*="dot"]')).toHaveCount(0)
+  })
+
+  test('prerendered HTML contains real content and no horizontal overflow', async ({ page, request }) => {
+    const html = await (await request.get('/')).text()
+    expect(html).toContain('<h1')
+    expect(html).toContain('COMPREHENSIVE')
+    expect(html).toContain('READY TO SET SAIL?')
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+
+  test('service strip lists every service and has no animation', async ({ page }) => {
+    await expect(page.locator('.strip ul:not([aria-hidden]) li')).toHaveCount(8)
+    await expect(page.locator('.strip ul[aria-hidden] li')).toHaveCount(8)
   })
 
   test('page title is set', async ({ page }) => {
@@ -82,12 +98,30 @@ test.describe('Navigation', () => {
     await expect(desktopBrand).toBeVisible()
   })
 
-  test('hamburger menu opens on mobile', async ({ page }) => {
+  test('hamburger menu opens on mobile and navigates', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     const menuBtn = page.getByRole('button', { name: /toggle menu/i })
     await expect(menuBtn).toBeVisible()
+    await expect(menuBtn).toHaveAttribute('aria-expanded', 'false')
     await menuBtn.click()
-    await expect(page.getByRole('button', { name: /close menu/i })).toBeVisible()
+    await expect(menuBtn).toHaveAttribute('aria-expanded', 'true')
+
+    const aboutLink = page.locator('#mobile-menu').getByRole('link', { name: 'About' })
+    await expect(aboutLink).toBeVisible()
+    await aboutLink.click()
+    await expect(menuBtn).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('#about')).toBeInViewport({ ratio: 0.2 })
+  })
+
+  test('header links keep working without a view transition API', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.evaluate(() => {
+      // simulate engines without document.startViewTransition (smooth scroll fallback)
+      ;(document as unknown as { startViewTransition?: unknown }).startViewTransition = undefined
+    })
+    await page.getByTestId('nav-services').click()
+    await expect(page.locator('#services')).toBeInViewport({ ratio: 0.3 })
+    await expect(page.getByTestId('nav-services')).toHaveAttribute('aria-current', 'true')
   })
 })
 
@@ -97,20 +131,40 @@ test.describe('Services section interactions', () => {
     await gotoHome(page)
   })
 
-  test('service card in mobile modal shows Contact Us button that scrolls to #contact', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
+  test('service cards render eight numbered items with a details button each', async ({ page }) => {
     await page.locator('#services').scrollIntoViewIfNeeded()
-    await page.waitForTimeout(400)
-
-    const firstCard = getServiceCard(page)
-    await expect(firstCard).toBeVisible()
-    await firstCard.click()
-
-    // Modal should open on mobile
-    const ctaButton = page.getByRole('button', { name: 'Contact Us', exact: true })
-    await expect(ctaButton).toBeVisible()
-    await ctaButton.click()
-
-    await expect(page.locator('#contact')).toBeInViewport({ ratio: 0.1 })
+    await expect(page.locator('#services .card')).toHaveCount(8)
+    await expect(page.locator('#services .card .card-more')).toHaveCount(8)
+    await expect(page.locator('#services .card-no').first()).toHaveText('01')
   })
+
+  test('opening details shows the long description in a dialog without leaving the section', async ({ page }) => {
+    await page.locator('#services').scrollIntoViewIfNeeded()
+    const card = getServiceCard(page)
+    await card.locator('.card-more').click()
+    await expect(card.getByRole('dialog')).toBeVisible()
+    await expect(card.locator('dialog p')).toBeVisible()
+    await expect(page.locator('#services')).toBeInViewport({ ratio: 0.1 })
+  })
+})
+
+test.describe('Service enquiry CTA', () => {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`opened card CTA scrolls to contact and prefills the service at ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await gotoHome(page)
+      const card = getServiceCard(page)
+      await card.scrollIntoViewIfNeeded()
+      await card.locator('.card-more').click()
+      await card.getByRole('link', { name: /ask about this service/i }).click()
+      await expect(page.locator('#contact')).toBeInViewport({ ratio: 0.1 })
+      await expect(page.locator('#contact .inquiry')).toContainText('Provisioning')
+      await expect(page.locator('#contact a[href^="https://wa.me/"]')).toHaveAttribute('href', /Provisioning/)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(overflow).toBeLessThanOrEqual(0)
+    })
+  }
 })
