@@ -50,3 +50,7 @@ Alternation: sailing, motor, sailing, motor, sailing, motor, back to sailing. Sh
 Shots 4 and 6 are small boats, not mid-size yachts (the brief was 12-24 m motor yachts and catamarans). Shot 4 has people in the cockpit and shot 6 is a small tender-sized boat. Shot 4 is cut before the camera boat's stern and outboard come into view. Shot 6 starts once the boat is fully in frame. These were the author's choice and are kept on that basis; replace them if a mid-size clip with a readable licence is found.
 
 Output: H.264 1080p (6.6 MB), VP9 1080p WebM (2.5 MB), H.264 720p (2.5 MB); the poster (AVIF/WebP) is the first frame of the 1080 MP4 (sailing yacht, aerial). Contact sheets: ~/Agent OS/screenshots/2026-12-24-yacht-website-stock/.
+
+## Revision 2026-12-24 (author order, balanced speed)
+
+Order: 6346159 sailing aerial, 332778 Phuket bay, 15445798 motorboat (slowed to 0.56x), 237117 sailing yacht, 106066 white motor yacht. Shots 2, 4 and 5 come from the 18 s master (54b4dd2~1) at 0.8x. The 15560808 small-boat shot is removed (author: weak; no better clip in the download set). 16.4 s, 0.7 s cross-fades, seamless loop.

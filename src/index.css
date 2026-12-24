@@ -455,7 +455,76 @@ footer.contact {
     padding: 0 var(--space-2);
   }
 }
+/* running service stripe */
+.stripe {
+  overflow: hidden;
+  padding-block: 14px;
+  border-block: 1px solid rgb(255 255 255 / 14%);
+}
+
+.stripe-track {
+  display: flex;
+  width: max-content;
+  animation: stripe 40s linear infinite;
+}
+
+.stripe ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripe li {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding-inline-end: 32px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.stripe li::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  opacity: 0.5;
+}
+
+@keyframes stripe {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* sections rise in as they enter the viewport */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    section > .wrap {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0.2;
+        translate: 0 28px;
+      }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .stripe-track {
+    animation: none !important;
+  }
+
   html {
     scroll-behavior: auto;
   }

@@ -4,6 +4,16 @@ import './index.css'
 
 const CONTACT_EMAIL = 'info@pinkladyphuket.com'
 
+const STRIPE_ITEMS = [
+  'Port clearance',
+  'Customs',
+  'Visas',
+  'Provisioning',
+  'Airport transfers',
+  'Crew support',
+  'Island tours',
+]
+
 export default function App() {
   useEffect(() => {
     // Reduced motion: the hero loop stays still (mockup behaviour)
@@ -53,6 +63,17 @@ export default function App() {
               Local expertise and a trusted network, so you can focus on enjoying your voyage while we handle the rest.
             </p>
             <p className='quote'>&ldquo;Effortless cruising, exceptional local care.&rdquo;</p>
+          </div>
+        </div>
+        <div className='stripe' aria-hidden='true'>
+          <div className='stripe-track'>
+            {[0, 1].map((copy) => (
+              <ul key={copy}>
+                {STRIPE_ITEMS.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            ))}
           </div>
         </div>
         <section id='why'>
