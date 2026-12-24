@@ -66,3 +66,18 @@ Order: 332778 Phuket anchorage, 6346159 sailing aerial, 237117 sailing yacht, 10
 ## Revision 2026-12-24 (white motor yacht removed)
 
 Loop: 332778 anchorage, 6346159 sailing aerial, 237117 sailing yacht. Slot 1 waits for a walking-on-the-pier clip.
+
+## Revision 2026-12-25 (current loop: loop draft v4)
+
+Loop: 26 s, 24 fps, 1920x1080, no audio, cross-fades including the loop point. Master: `~/Agent OS/outputs/yacht-website/2026-12-24-loop-draft/yacht-loop-v4.mp4`; source files in `~/Agent OS/outputs/yacht-website/2026-12-24-stock/`. Pexels License: free commercial use, no attribution required, modification allowed; no selling of unaltered clips, no implied endorsement. Pixabay Content License as above.
+
+| Shot | Source                                                           | Licence                 | Page                                   |
+| ---- | ---------------------------------------------------------------- | ----------------------- | -------------------------------------- |
+| 1    | Pexels 13102103, walk along a marina pontoon                     | Pexels License          | https://www.pexels.com/video/13102103/ |
+| 2    | Pixabay 332778 (FlyMore), Phuket bay with sailing boats          | Pixabay Content License | see the first table                    |
+| 3    | Pexels 8302956, marina from above                                | Pexels License          | https://www.pexels.com/video/8302956/  |
+| 4    | Pexels 8303143, motor yacht at anchor, evening light             | Pexels License          | https://www.pexels.com/video/8303143/  |
+| 5    | Pexels 6346159, sailing yacht on turquoise water, aerial         | Pexels License          | https://www.pexels.com/video/6346159/  |
+| -    | Pexels 18303209, headland and beach: in the download set, unused | Pexels License          | https://www.pexels.com/video/18303209/ |
+
+Outputs: `public/video/hero-1080.webm` and `.mp4` (desktop), `hero-720.mp4` (up to 760 px wide); the poster (`public/poster.webp`, `.avif`) is the first frame.

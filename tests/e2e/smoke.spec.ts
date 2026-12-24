@@ -12,18 +12,40 @@ test.describe('Smoke — page load', () => {
   })
 
   test('all main sections exist exactly once', async ({ page }) => {
-    for (const id of ['why', 'serve', 'services', 'contact']) {
+    for (const id of ['services', 'why', 'contact']) {
       await expect(page.locator(`#${id}`)).toHaveCount(1)
     }
   })
 
   test('hero has the brand h1 and the top bar', async ({ page }) => {
-    await expect(page.locator('h1')).toHaveText('Your premier partner for seamless yachting in Thailand')
-    await expect(page.locator('header.topbar')).toBeVisible()
+    await expect(page.locator('h1')).toHaveText('Yacht support services')
+    await expect(page.locator('header.bar')).toBeVisible()
   })
 
-  test('the services section lists its four services', async ({ page }) => {
-    await expect(page.locator('#services .svc-grid > div')).toHaveCount(4)
+  test('each service card asks on WhatsApp with its service prefilled', async ({ page }) => {
+    const cards = page.locator('#services a.fold')
+    await expect(cards).toHaveCount(4)
+    for (const card of await cards.all()) {
+      await expect(card.locator('.act')).toHaveText('Ask on WhatsApp')
+      const href = await card.getAttribute('href')
+      expect(href).toMatch(/^https:\/\/wa\.me\/66851904836\?text=/)
+      expect(decodeURIComponent(href ?? '')).toMatch(/Service needed: \S+/)
+    }
+  })
+
+  test('the hero film can be paused and resumed', async ({ page }) => {
+    const film = page.locator('.hero video')
+    await page.getByRole('button', { name: 'Pause film' }).click()
+    await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
+    await page.getByRole('button', { name: 'Play film' }).click()
+    await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false)
+  })
+
+  test('reduced motion keeps the hero film still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Play film' })).toBeVisible()
+    expect(await page.locator('.hero video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
   })
 
   test('no horizontal overflow on a phone', async ({ page }) => {

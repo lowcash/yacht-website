@@ -16,12 +16,18 @@ for (const width of [390, 1440]) {
       expect(overflow).toBeLessThanOrEqual(0)
     })
 
-    test('service items sit in one grid with equal widths per column', async ({ page }) => {
+    test('service cards share one width and equal title line counts', async ({ page }) => {
       const widths = await page
-        .locator('#services .svc-grid > div')
+        .locator('#services .fold')
         .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)))
       expect(widths.length).toBe(4)
       expect(new Set(widths).size).toBeLessThanOrEqual(2)
+      const lines = await page
+        .locator('#services h3')
+        .evaluateAll((els) =>
+          els.map((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))),
+        )
+      expect(new Set(lines).size).toBe(1)
     })
 
     test('the hero fills the first screen', async ({ page }) => {

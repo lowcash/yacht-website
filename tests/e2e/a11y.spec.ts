@@ -22,9 +22,9 @@ test.describe('Accessibility', () => {
     expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([])
   })
 
-  test('the brand link and the top bar links have accessible names', async ({ page }) => {
+  test('the logo link and the top bar links have accessible names', async ({ page }) => {
     await gotoHome(page)
-    await expect(page.locator('a.brand')).toHaveAttribute('aria-label', /Pink Lady Yacht Support Services/)
+    await expect(page.locator('a.logo')).toHaveAttribute('aria-label', /Pink Lady Yacht Support Services/)
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   })
 })

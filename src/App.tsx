@@ -1,212 +1,260 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import './index.css'
 
 const CONTACT_EMAIL = 'info@pinkladyphuket.com'
 
-const STRIPE_ITEMS = [
-  'Port clearance',
-  'Customs',
-  'Visas',
-  'Provisioning',
-  'Airport transfers',
-  'Crew support',
-  'Island tours',
+const whatsappUrl = (service = '') =>
+  `https://wa.me/66851904836?text=${encodeURIComponent(
+    `Hello Pink Lady, I would like to enquire about your services.\nVessel name:\nMarina / location:\nService needed:${service && ` ${service}`}`,
+  )}`
+
+const SERVICE_CARDS = [
+  {
+    name: 'Marine service',
+    title: ['Marine', 'service'],
+    image: '/img/yacht/svc-marine.webp',
+    size: [900, 962],
+    focus: '22% 60%',
+    items: [
+      'Complete port clearance: arrival, departure, permits',
+      'Customs, immigration and\u00a0harbour department formalities',
+      'Technical support and\u00a0shore services for captain and\u00a0crew',
+    ],
+  },
+  {
+    name: 'Visa assistance',
+    title: ['Visa', 'assistance'],
+    image: '/img/yacht/svc-visa.webp',
+    size: [800, 923],
+    focus: '30% 50%',
+    items: [
+      'DTV, long-stay, tourist and\u00a0business visas',
+      'Fast-track immigration appointments and\u00a0extensions',
+      'Full legal documentation and\u00a0certified translations',
+    ],
+  },
+  {
+    name: 'Concierge and lifestyle',
+    title: ['Concierge', '& lifestyle'],
+    image: '/img/yacht/svc-concierge.webp',
+    size: [960, 1080],
+    focus: '40% 40%',
+    items: [
+      'VIP airport transfers and\u00a0car rental',
+      'Fine dining, event coordination and\u00a0island tours',
+      'Onboard wellness, Thai massage and\u00a0private photography',
+      'High-end onboard provisioning and\u00a0floral arrangements',
+    ],
+  },
+  {
+    name: 'Customs consultancy and coordination',
+    title: ['Customs consultancy', '& coordination'],
+    image: '/img/yacht/svc-customs.webp',
+    size: [960, 1080],
+    focus: '50% 50%',
+    items: [
+      'Expert guidance on\u00a0importing yacht spare parts and\u00a0components',
+      'Coordination and\u00a0problem-solving with\u00a0customs authorities',
+    ],
+  },
 ]
 
 export default function App() {
+  const film = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(false)
+  const [solid, setSolid] = useState(false)
+
   useEffect(() => {
-    // Reduced motion: the hero loop stays still (mockup behaviour)
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelector('video')?.pause()
+    // Started from here, not by the autoplay attribute, so reduced motion never sees a frame move
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      film.current?.play().catch(() => {})
     }
+    const paint = () => setSolid(window.scrollY > window.innerHeight - 160)
+    paint()
+    window.addEventListener('scroll', paint, { passive: true })
+    return () => window.removeEventListener('scroll', paint)
   }, [])
+
+  const toggleFilm = () => {
+    const video = film.current
+    if (!video) return
+    if (video.paused) video.play().catch(() => {})
+    else video.pause()
+  }
 
   return (
     <>
-      <header className='topbar'>
-        <div className='wrap'>
-          <a className='brand' href='#top' aria-label='Pink Lady Yacht Support Services, back to top'>
-            <img src='/img/yacht/logo.webp' alt='Pink Lady logo' width={40} height={40} />
-            <span>Pink Lady Yacht Support Services</span>
+      <header className={solid ? 'bar solid' : 'bar'}>
+        <a className='logo' href='#top' aria-label='Pink Lady Yacht Support Services, back to top'>
+          <img src='/img/yacht/logo.webp' alt='' width={72} height={72} />
+        </a>
+        <nav className='nav' aria-label='Main'>
+          <a href='#services'>
+            <span>Services</span>
           </a>
-          <nav className='topnav' aria-label='Main'>
-            <a href='#why'>Why us</a>
-            <a className='hide-s' href='#serve'>
-              Thailand
-            </a>
-            <a href='#services'>Services</a>
-            <a href='#contact'>Contact</a>
-            <a className='mail hide-s' href={`mailto:${CONTACT_EMAIL}`}>
-              {CONTACT_EMAIL}
-            </a>
-          </nav>
-        </div>
+          <a className='wide' href='#why'>
+            <span>Why us</span>
+          </a>
+          <a href='#contact'>
+            <span>Contact</span>
+          </a>
+        </nav>
       </header>
+
       <main id='top'>
-        <div className='hero'>
-          <div className='hero-photo'>
-            <video
-              src='/video/hero-720.mp4'
-              poster='/img/yacht/hero-poster.jpg'
-              autoPlay
-              muted
-              loop
-              playsInline
-              aria-label='Yachts in Thai waters'
-            />
+        <section className='hero' aria-label='Pink Lady Yacht Support Services'>
+          <video
+            ref={film}
+            poster='/poster.webp'
+            muted
+            loop
+            playsInline
+            aria-hidden='true'
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+          >
+            <source src='/video/hero-720.mp4' type='video/mp4' media='(max-width: 760px)' />
+            <source src='/video/hero-1080.webm' type='video/webm' />
+            <source src='/video/hero-1080.mp4' type='video/mp4' />
+          </video>
+          <div className='hero-copy'>
+            <h1>Yacht support services</h1>
+            <div className='hero-row'>
+              <p className='tagline'>Your premier partner for seamless yachting in&nbsp;Thailand</p>
+              <a className='btn' href={whatsappUrl()}>
+                <span>Message us on WhatsApp</span>
+              </a>
+            </div>
           </div>
-          <div className='wrap hero-copy'>
-            <p className='eyebrow'>Yacht support services</p>
-            <h1 className='h-xl'>Your premier partner for seamless yachting in Thailand</h1>
-            <p className='lead'>
-              Local expertise and a trusted network, so you can focus on enjoying your voyage while we handle the rest.
-            </p>
-            <p className='quote'>&ldquo;Effortless cruising, exceptional local care.&rdquo;</p>
+          <button className='film' type='button' aria-label={playing ? 'Pause film' : 'Play film'} onClick={toggleFilm}>
+            <svg viewBox='0 0 16 16' aria-hidden='true'>
+              <path d={playing ? 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z' : 'M4 2l10 6-10 6z'} />
+            </svg>
+          </button>
+        </section>
+
+        <section className='services' id='services'>
+          <div className='head'>
+            <h2>Dedicated support for all your yacht needs</h2>
+            <p className='lead'>Choose a service to ask about it on WhatsApp.</p>
           </div>
-        </div>
-        <div className='stripe' aria-hidden='true' data-marquee data-clip-ok>
-          <div className='stripe-track'>
-            {[0, 1].map((copy) => (
-              <ul key={copy}>
-                {STRIPE_ITEMS.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+          <div className='folds'>
+            {SERVICE_CARDS.map((card) => (
+              <a className='fold' key={card.name} href={whatsappUrl(card.name)}>
+                <figure>
+                  <img
+                    src={card.image}
+                    alt=''
+                    width={card.size[0]}
+                    height={card.size[1]}
+                    loading='lazy'
+                    decoding='async'
+                    style={{ objectPosition: card.focus }}
+                  />
+                </figure>
+                <h3>
+                  {card.title[0]} <br />
+                  {card.title[1]}
+                </h3>
+                <ul>
+                  {card.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p className='act'>Ask on WhatsApp</p>
+              </a>
             ))}
           </div>
-        </div>
-        <section id='why'>
-          <div className='wrap grid-3'>
-            <div className='col'>
-              <h2 className='h-lg'>Why choose us?</h2>
-            </div>
-            <ul className='bullets why-list col'>
-              <li>
-                <b>Local Thai expertise</b>
-                <span className='sub'>Smooth clearance and&nbsp;direct authority liaison.</span>
-              </li>
-              <li>
-                <b>End-to-end support</b>
-                <span className='sub'>Marine paperwork, visas and VIP concierge.</span>
-              </li>
-              <li>
-                <b>Dedicated personal care</b>
-                <span className='sub'>Direct, reliable shore support tailored to your vessel&rsquo;s schedule.</span>
-              </li>
-            </ul>
-            <div className='col'>
-              <p className='lead'>Dedicated support for all your yacht needs.</p>
-            </div>
-          </div>
         </section>
-        <section id='serve'>
-          <div className='wrap'>
-            <p className='eyebrow'>Coverage</p>
-            <h2 className='h-lg'>We serve yachts across Thailand</h2>
-            <p className='lead' style={{ marginTop: 'var(--space-2)' }}>
-              Seamless yacht support at major marinas and ports throughout Thailand.
+
+        <section className='about' id='why'>
+          <figure>
+            <img
+              src='/img/yacht/coverage.webp'
+              alt='Yachts at anchor on deep turquoise water, seen from above'
+              width={1100}
+              height={1127}
+              loading='lazy'
+              decoding='async'
+            />
+          </figure>
+          <div className='about-copy'>
+            <h2>We serve yachts across Thailand</h2>
+            <p className='lead'>
+              Seamless yacht support at&nbsp;major marinas and&nbsp;ports. With our local expertise and&nbsp;trusted
+              network, you&nbsp;can focus on&nbsp;enjoying your voyage while we handle the rest.
             </p>
-            <div className='serve-photos'>
-              <figure className='tall'>
-                <img
-                  src='/img/yacht/coverage-tall.jpg'
-                  alt='Aerial view of small white boats on deep turquoise water'
-                />
-              </figure>
-              <figure className='wide'>
-                <img
-                  src='/img/yacht/coverage-wide.jpg'
-                  alt='Sailing yacht anchored in clear turquoise water beside a rocky headland'
-                />
-              </figure>
-              <figure className='half'>
-                <img src='/img/yacht/coverage-half.jpg' alt='Limestone islands rising from the sea under a hazy sky' />
-              </figure>
-            </div>
-          </div>
-        </section>
-        <section id='services' className='services'>
-          <div className='wrap'>
-            <p className='eyebrow'>What we do</p>
-            <h2 className='h-lg' style={{ marginBottom: 'var(--space-4)' }}>
-              Services
-            </h2>
-            <div className='svc-grid'>
-              <div>
-                <span className='svc-num' aria-hidden='true'>
-                  01
-                </span>
-                <h3 className='h-md'>Marine service</h3>
-                <ul className='bullets'>
-                  <li>Complete port clearance (arrival, departure, permits)</li>
-                  <li>Customs, immigration and&nbsp;harbour department formalities</li>
-                  <li>Technical support and shore services for captain and crew</li>
-                </ul>
-              </div>
-              <div>
-                <span className='svc-num' aria-hidden='true'>
-                  02
-                </span>
-                <h3 className='h-md'>Visa assistance</h3>
-                <ul className='bullets'>
-                  <li>DTV, long-stay, tourist and business visas</li>
-                  <li>Fast-track immigration appointments and extensions</li>
-                  <li>Full legal documentation and certified translations</li>
-                </ul>
-              </div>
-              <div>
-                <span className='svc-num' aria-hidden='true'>
-                  03
-                </span>
-                <h3 className='h-md'>Concierge and lifestyle</h3>
-                <ul className='bullets'>
-                  <li>VIP airport transfers and car rental</li>
-                  <li>Fine dining, event coordination and island tours</li>
-                  <li>Onboard wellness, Thai massage and private photography</li>
-                  <li>High-end onboard provisioning and floral arrangements</li>
-                </ul>
-              </div>
-              <div>
-                <span className='svc-num' aria-hidden='true'>
-                  04
-                </span>
-                <h3 className='h-md'>Customs consultancy and coordination</h3>
-                <ul className='bullets'>
-                  <li>Expert guidance on importing yacht spare parts and components</li>
-                  <li>Coordination and problem-solving with customs authorities</li>
-                </ul>
-              </div>
+            <div className='why'>
+              <h3>Why choose us?</h3>
+              <ul>
+                <li>
+                  <b>Local Thai expertise</b>
+                  <span>Smooth clearance and&nbsp;direct authority liaison</span>
+                </li>
+                <li>
+                  <b>End-to-end support</b>
+                  <span>Marine paperwork, visas and&nbsp;VIP concierge</span>
+                </li>
+                <li>
+                  <b>Dedicated personal care</b>
+                  <span>Direct, reliable shore support tailored to your vessel&rsquo;s schedule</span>
+                </li>
+              </ul>
             </div>
           </div>
         </section>
       </main>
-      <footer id='contact' className='contact'>
-        <div className='wrap'>
-          <div className='contact-grid'>
+
+      <footer className='contact' id='contact'>
+        <h2>Connect with us</h2>
+        <div className='ways'>
+          <a className='way' href={whatsappUrl()}>
             <div>
-              <p className='eyebrow'>Contact</p>
-              <h2 className='h-lg'>Connect with us</h2>
-              <p className='lead' style={{ marginTop: 'var(--space-2)' }}>
-                Get in touch for port clearance, visas, concierge and&nbsp;customs support
-              </p>
+              <h3>WhatsApp</h3>
+              <p className='act'>Open chat</p>
             </div>
+            <img
+              className='qr'
+              src='/img/yacht/qr-whatsapp.png'
+              alt='WhatsApp QR code'
+              width={168}
+              height={168}
+              loading='lazy'
+            />
+          </a>
+          <a className='way' href='https://line.me/ti/p/kc-jsvtMAC'>
             <div>
-              <a className='contact-line' href='tel:+66851904836'>
-                <small>Phone</small>+66 85 190 4836
-              </a>
-              <a className='contact-line' href={`mailto:${CONTACT_EMAIL}`}>
-                <small>Email</small>
-                {CONTACT_EMAIL}
-              </a>
-              <a className='contact-line' href='https://pinkladyphuket.com' rel='noopener'>
-                <small>Web</small>pinkladyphuket.com
-              </a>
+              <h3>LINE</h3>
+              <p className='act'>Open chat</p>
             </div>
-          </div>
-          <a className='foot-brand' href='#top'>
-            <img src='/img/yacht/logo.webp' alt='' width={40} height={40} />
-            <span>Pink Lady Yacht Support Services</span>
+            <img
+              className='qr'
+              src='/img/yacht/qr-line.png'
+              alt='LINE QR code'
+              width={168}
+              height={168}
+              loading='lazy'
+            />
+          </a>
+          <a className='way' href='tel:+66851904836'>
+            <div>
+              <h3>Phone</h3>
+              <p className='act'>+66 85 190 4836</p>
+            </div>
+          </a>
+          <a className='way' href={`mailto:${CONTACT_EMAIL}`}>
+            <div>
+              <h3>Email</h3>
+              <p className='act'>{CONTACT_EMAIL}</p>
+            </div>
+          </a>
+        </div>
+        <div className='foot'>
+          <img src='/img/yacht/logo.webp' alt='Pink Lady' width={128} height={128} loading='lazy' />
+          <p>&ldquo;Effortless cruising, exceptional local care.&rdquo;</p>
+          <a className='site' href='https://pinkladyphuket.com' rel='noopener'>
+            pinkladyphuket.com
           </a>
         </div>
       </footer>

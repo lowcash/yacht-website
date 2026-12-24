@@ -20,9 +20,9 @@ test.describe('Desktop navigation', () => {
     await expect(page.locator('#contact')).toBeInViewport()
   })
 
-  test('the brand link returns to the top', async ({ page }) => {
+  test('the logo link returns to the top', async ({ page }) => {
     await page.locator('#contact').scrollIntoViewIfNeeded()
-    await page.locator('a.brand').click()
+    await page.locator('a.logo').click()
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50)
   })
 })
