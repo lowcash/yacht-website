@@ -58,3 +58,7 @@ Order: 6346159 sailing aerial, 332778 Phuket bay, 15445798 motorboat (slowed to 
 ## Revision 2026-12-24 (calmer pace, anchorage second)
 
 Order: 6346159 anchored sailing yacht (0.8x), 332778 Phuket anchorage (0.56x), 237117 sailing yacht (0.56x), 106066 white motor yacht (0.56x). The sports motorboat (15445798) is removed (author: unsure the company serves it). 18.7 s, 1 s cross-fades, seamless loop.
+
+## Revision 2026-12-24 (bay first)
+
+Order: 332778 Phuket anchorage, 6346159 sailing aerial, 237117 sailing yacht, 106066 white motor yacht. Slot 1 is reserved for a fly-through among anchored boats (no such clip in the downloaded set); the bay shot then moves to slot 2.
