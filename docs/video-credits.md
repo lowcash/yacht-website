@@ -62,3 +62,7 @@ Order: 6346159 anchored sailing yacht (0.8x), 332778 Phuket anchorage (0.56x), 2
 ## Revision 2026-12-24 (bay first)
 
 Order: 332778 Phuket anchorage, 6346159 sailing aerial, 237117 sailing yacht, 106066 white motor yacht. Slot 1 is reserved for a fly-through among anchored boats (no such clip in the downloaded set); the bay shot then moves to slot 2.
+
+## Revision 2026-12-24 (white motor yacht removed)
+
+Loop: 332778 anchorage, 6346159 sailing aerial, 237117 sailing yacht. Slot 1 waits for a walking-on-the-pier clip.
