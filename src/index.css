@@ -457,6 +457,7 @@ footer.contact {
 }
 /* running service stripe */
 .stripe {
+  margin-top: var(--space-4);
   overflow: hidden;
   padding-block: 14px;
   border-block: 1px solid rgb(255 255 255 / 14%);

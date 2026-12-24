@@ -65,7 +65,7 @@ export default function App() {
             <p className='quote'>&ldquo;Effortless cruising, exceptional local care.&rdquo;</p>
           </div>
         </div>
-        <div className='stripe' aria-hidden='true'>
+        <div className='stripe' aria-hidden='true' data-marquee data-clip-ok>
           <div className='stripe-track'>
             {[0, 1].map((copy) => (
               <ul key={copy}>

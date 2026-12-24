@@ -54,3 +54,7 @@ Output: H.264 1080p (6.6 MB), VP9 1080p WebM (2.5 MB), H.264 720p (2.5 MB); the 
 ## Revision 2026-12-24 (author order, balanced speed)
 
 Order: 6346159 sailing aerial, 332778 Phuket bay, 15445798 motorboat (slowed to 0.56x), 237117 sailing yacht, 106066 white motor yacht. Shots 2, 4 and 5 come from the 18 s master (54b4dd2~1) at 0.8x. The 15560808 small-boat shot is removed (author: weak; no better clip in the download set). 16.4 s, 0.7 s cross-fades, seamless loop.
+
+## Revision 2026-12-24 (calmer pace, anchorage second)
+
+Order: 6346159 anchored sailing yacht (0.8x), 332778 Phuket anchorage (0.56x), 237117 sailing yacht (0.56x), 106066 white motor yacht (0.56x). The sports motorboat (15445798) is removed (author: unsure the company serves it). 18.7 s, 1 s cross-fades, seamless loop.
