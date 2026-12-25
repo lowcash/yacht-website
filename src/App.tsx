@@ -60,20 +60,46 @@ const SERVICE_CARDS = [
   },
 ]
 
+const NAV_TARGETS = ['services', 'why', 'contact'] as const
+/** A section is marked once its top has moved above this share of the viewport height. */
+const NAV_LINE = 0.5
+
+/** The navbar target in view: the last section past the line, or the last one at the end of the page. */
+function activeNavTarget(): (typeof NAV_TARGETS)[number] | null {
+  const { scrollY, innerHeight } = window
+  if (scrollY <= 8) return null
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return NAV_TARGETS[NAV_TARGETS.length - 1]
+
+  let current: (typeof NAV_TARGETS)[number] | null = null
+  for (const id of NAV_TARGETS) {
+    const section = document.getElementById(id)
+    if (section && section.getBoundingClientRect().top <= innerHeight * NAV_LINE) current = id
+  }
+  return current
+}
+
 export default function App() {
   const film = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
   const [solid, setSolid] = useState(false)
+  const [active, setActive] = useState<(typeof NAV_TARGETS)[number] | null>(null)
 
   useEffect(() => {
     // Started from here, not by the autoplay attribute, so reduced motion never sees a frame move
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       film.current?.play().catch(() => {})
     }
-    const paint = () => setSolid(window.scrollY > 8)
+    const paint = () => {
+      setSolid(window.scrollY > 8)
+      setActive(activeNavTarget())
+    }
     paint()
     window.addEventListener('scroll', paint, { passive: true })
-    return () => window.removeEventListener('scroll', paint)
+    window.addEventListener('resize', paint)
+    return () => {
+      window.removeEventListener('scroll', paint)
+      window.removeEventListener('resize', paint)
+    }
   }, [])
 
   const toggleFilm = () => {
@@ -90,13 +116,13 @@ export default function App() {
           <img src='/img/yacht/logo.webp' alt='' width={72} height={72} />
         </a>
         <nav className='nav' aria-label='Main'>
-          <a href='#services'>
+          <a href='#services' aria-current={active === 'services' ? 'location' : undefined}>
             <span>Services</span>
           </a>
-          <a className='wide' href='#why'>
+          <a className='wide' href='#why' aria-current={active === 'why' ? 'location' : undefined}>
             <span>Why us</span>
           </a>
-          <a href='#contact'>
+          <a href='#contact' aria-current={active === 'contact' ? 'location' : undefined}>
             <span>Contact</span>
           </a>
         </nav>

@@ -182,6 +182,13 @@ h3 {
 .nav a:not(.btn):hover {
   color: var(--pink);
 }
+/* the section in view: a thin pink underline */
+.nav a[aria-current='location'] span {
+  text-decoration: underline;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
 
 /* hero: the film dissolves into navy, as every photograph in the brochure does */
 .hero {
