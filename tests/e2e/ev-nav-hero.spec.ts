@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page, expect, test } from '@playwright/test'
 
 import { gotoHome } from './helpers'
 
@@ -103,9 +103,7 @@ for (const [width, height] of WIDTHS) {
       expect(services.y).toBeLessThan(height)
     })
 
-    test('hero title, button and film control sit fully inside the viewport and below the navbar', async ({
-      page,
-    }) => {
+    test('hero title, button and film control sit fully inside the viewport and below the navbar', async ({ page }) => {
       const barHeight = (await boxOf(page, '.bar')).height
       for (const selector of ['.hero h1', '.hero .btn', '.hero .film']) {
         const box = await boxOf(page, selector)
