@@ -151,7 +151,7 @@ h3 {
   inset: 0 0 auto;
   z-index: 10;
   height: var(--bar);
-  padding: 0 var(--gutter);
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -159,6 +159,9 @@ h3 {
 }
 .bar.solid {
   background: var(--navy-deep);
+}
+.bar {
+  transition: background-color 0.3s ease;
 }
 .logo img {
   width: 72px;
@@ -183,9 +186,9 @@ h3 {
 /* hero: the film dissolves into navy, as every photograph in the brochure does */
 .hero {
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 600px;
+  height: 85vh;
+  height: 85svh;
+  min-height: min(600px, 85svh);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -480,6 +483,34 @@ h1 {
   }
   .fold figure {
     height: 48vw;
+  }
+}
+/* short landscape screens (phones on their side): the copy must sit below the bar inside the hero */
+@media (max-height: 500px) {
+  h1 {
+    font-size: min(9.7vw, 16svh, 190px);
+  }
+  .hero-copy {
+    gap: 20px;
+    padding-bottom: 40px;
+  }
+}
+@media (max-width: 400px) {
+  :root {
+    --gutter: 16px;
+  }
+  .logo img {
+    width: 56px;
+    height: 56px;
+  }
+  .nav {
+    gap: 16px;
+  }
+  .nav a:not(.btn) {
+    font-size: 14px;
+  }
+  h1 {
+    font-size: min(20vw, 13svh);
   }
 }
 @media (max-width: 760px) {

@@ -70,7 +70,7 @@ export default function App() {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       film.current?.play().catch(() => {})
     }
-    const paint = () => setSolid(window.scrollY > window.innerHeight - 160)
+    const paint = () => setSolid(window.scrollY > 8)
     paint()
     window.addEventListener('scroll', paint, { passive: true })
     return () => window.removeEventListener('scroll', paint)
