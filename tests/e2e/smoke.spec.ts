@@ -34,7 +34,15 @@ test.describe('Smoke — page load', () => {
   })
 
   test('the hero film can be paused and resumed', async ({ page }) => {
+    // The autoplay starts from an effect, so the film may already be running or still starting: the control reads
+    // "Pause film" only after the film reports it has started. Start it from "Play film" when needed, then toggle.
     const film = page.locator('.hero video')
+    const control = page.getByRole('button', { name: /^(Play|Pause) film$/ })
+    await expect(control).toBeVisible()
+    if ((await control.getAttribute('aria-label')) === 'Play film') {
+      await control.click()
+    }
+    await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false)
     await page.getByRole('button', { name: 'Pause film' }).click()
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
     await page.getByRole('button', { name: 'Play film' }).click()
