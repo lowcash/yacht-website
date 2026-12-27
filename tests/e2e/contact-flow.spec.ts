@@ -16,6 +16,20 @@ test.describe('Contact flow', () => {
     await expect(contact.locator(`a[href="mailto:${content.contacts.email}"]`)).toBeVisible()
   })
 
+  for (const width of [320, 390, 430]) {
+    test(`the two chat buttons are named and fit at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 })
+      for (const name of [content.contact.whatsapp, content.contact.line]) {
+        const button = page.locator('#contact').getByRole('link', { name, exact: true })
+        await button.scrollIntoViewIfNeeded()
+        const box = (await button.boundingBox())!
+        expect(box.x).toBeGreaterThanOrEqual(16)
+        expect(box.x + box.width).toBeLessThanOrEqual(width - 16)
+        expect(await button.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+      }
+    })
+  }
+
   test('every WhatsApp link starts the same enquiry', async ({ page }) => {
     const links = page.locator('a[href^="https://wa.me/"]')
     expect(await links.count()).toBeGreaterThan(2)

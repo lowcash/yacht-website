@@ -661,6 +661,10 @@ blockquote em {
 .chat {
   display: none;
 }
+.chat .btn .mark {
+  width: 22px;
+  height: 22px;
+}
 .legal {
   display: flex;
   flex-wrap: wrap;
@@ -760,6 +764,29 @@ a,
   }
   .owner {
     margin-left: 0;
+  }
+}
+/* wide windows: the pontoon (marine) and the jetty and beach (concierge) on the map stay in sight,
+   so their prints lie on the open water left of the yacht */
+@media (min-width: 900.02px) {
+  #marine {
+    padding-left: calc(28 * var(--u));
+  }
+  #marine .list {
+    width: calc(21 * var(--u));
+  }
+  #marine .film {
+    left: var(--gutter);
+    top: calc(11 * var(--u));
+    width: calc(20 * var(--u));
+    height: calc(27 * var(--u));
+  }
+  #concierge .film {
+    position: relative;
+    left: 0;
+    top: 0;
+    width: calc(30 * var(--u));
+    height: calc(18 * var(--u));
   }
 }
 /* a phone held sideways, a small window */
@@ -981,6 +1008,18 @@ a,
     width: calc(71 * var(--u));
     height: calc(43 * var(--u));
   }
+  /* smaller where the full print would hide the pontoon, the rocks or the beach on the map above it */
+  #marine .film {
+    height: calc(32 * var(--u));
+  }
+  #concierge .film {
+    height: calc(34 * var(--u));
+  }
+  #customs .film {
+    width: calc(44 * var(--u));
+    height: calc(30 * var(--u));
+    margin-left: calc(30 * var(--u));
+  }
   h1 {
     font-size: calc(13 * var(--u));
   }
@@ -1056,7 +1095,6 @@ a,
   }
   .chat {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
   .chat {
@@ -1064,10 +1102,17 @@ a,
   }
   .chat .btn {
     justify-content: center;
+    gap: 10px;
     padding: 0 8px;
   }
+  /* the second choice: the same button, drawn in white line only */
+  .chat .btn + .btn {
+    color: #fff;
+  }
   .chat .btn + .btn::before {
-    background: #fff;
+    border: 2px solid #fff;
+    background: transparent;
+    box-shadow: none;
   }
   .legal {
     margin-top: calc(8 * var(--u));

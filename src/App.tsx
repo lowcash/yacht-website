@@ -78,6 +78,30 @@ function WhatsAppButton() {
   )
 }
 
+/** Own drawings of the two chat marks: a round bubble with a handset, a wide bubble. */
+function ChatIcon({ app }: { app: 'whatsapp' | 'line' }) {
+  return (
+    <svg className='mark' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
+      {app === 'whatsapp' ? (
+        <>
+          <path d='M3 21l1.4-4.6A9 9 0 1 1 7.7 19.7z' strokeLinejoin='round' />
+          <path
+            d='M9.2 7.6l1.3 2.6-.9 1.1c.7 1.4 1.7 2.4 3.1 3.1l1.1-.9 2.6 1.3c-.2 1.3-1.200 1.900-2.400 1.800-3.300-.4-6.200-3.300-6.600-6.600-.1-1.200.5-2.200 1.800-2.400z'
+            fill='currentColor'
+            stroke='none'
+          />
+        </>
+      ) : (
+        <path
+          d='M12 4c5 0 9 3.100 9 7 0 4.200-5.200 7.600-9 9.500.3-1.300.4-2.200-.5-2.600C6.700 17.300 3 14.500 3 11c0-3.900 4-7 9-7z'
+          fill='currentColor'
+          stroke='none'
+        />
+      )}
+    </svg>
+  )
+}
+
 /** A film in the chart's own frame: a still at first, the video is added by startFilms. `small` is the phone version. */
 function Film({ name, small, className = '' }: { name: string; small?: boolean; className?: string }) {
   const phoneName = small ? `${name}-s` : undefined
@@ -230,9 +254,11 @@ function Contact() {
           </div>
           <div className='chat'>
             <a className='btn' href={WHATSAPP_URL}>
+              <ChatIcon app='whatsapp' />
               <span>{contact.whatsapp}</span>
             </a>
             <a className='btn' href={contacts.line}>
+              <ChatIcon app='line' />
               <span>{contact.line}</span>
             </a>
           </div>
