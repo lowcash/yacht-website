@@ -181,8 +181,10 @@ function Fleet() {
 }
 
 const FILMS: Partial<Record<ServiceId, React.ReactNode>> = {
-  customs: <Film name='customs' />,
+  marine: <Film name='marine' small />,
+  customs: <Film name='customs' small />,
   visas: <Film name='visas' small />,
+  concierge: <Film name='concierge' small />,
 }
 
 function Service({ id }: { id: ServiceId }) {

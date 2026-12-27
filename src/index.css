@@ -539,6 +539,20 @@ blockquote em {
     transform: translateY(4%);
   }
 }
+#marine .film {
+  position: absolute;
+  left: calc(71 * var(--u));
+  top: calc(11 * var(--u));
+  width: calc(23 * var(--u));
+  height: calc(29 * var(--u));
+}
+#concierge .film {
+  position: absolute;
+  left: calc(63 * var(--u));
+  top: calc(13 * var(--u));
+  width: calc(31 * var(--u));
+  height: calc(27 * var(--u));
+}
 #customs .film {
   position: absolute;
   left: calc(37 * var(--u));
@@ -948,9 +962,9 @@ a,
       rgb(6 52 84 / 0)
     );
   }
-  #customs .film {
-    display: none;
-  }
+  #marine .film,
+  #customs .film,
+  #concierge .film,
   #visas .film,
   #motto .film {
     position: relative;
@@ -958,6 +972,14 @@ a,
     top: 0;
     width: calc(80 * var(--u));
     height: calc(47 * var(--u));
+  }
+  /* the services' prints are as wide as their words: the channel on the right stays the yacht's */
+  #marine .film,
+  #customs .film,
+  #concierge .film,
+  #visas .film {
+    width: calc(71 * var(--u));
+    height: calc(43 * var(--u));
   }
   h1 {
     font-size: calc(13 * var(--u));

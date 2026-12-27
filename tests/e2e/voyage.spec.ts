@@ -40,15 +40,15 @@ test('the yacht sails down with the scroll and comes back, always bow first', as
 
 test('only the film in view plays', async ({ page }) => {
   await gotoHome(page)
-  await expect(page.locator('video')).toHaveCount(0)
-  for (const id of ['visas', 'motto', 'contact']) {
+  // the first film may already be loaded below the first window, but none plays there
+  const rolling = () =>
+    page.locator('video').evaluateAll((els) => (els as HTMLVideoElement[]).filter((v) => !v.paused).length)
+  expect(await rolling()).toBe(0)
+  for (const id of ['marine', 'customs', 'visas', 'concierge', 'motto', 'contact']) {
     await page.evaluate((to) => document.querySelector(`#${to} .film`)?.scrollIntoView({ block: 'center' }), id)
     const video = page.locator(`#${id} video`)
     await expect(video).toHaveClass('on')
-    const playing = await page
-      .locator('video')
-      .evaluateAll((els) => (els as HTMLVideoElement[]).filter((v) => !v.paused).length)
-    expect(playing).toBe(1)
+    expect(await rolling()).toBe(1)
   }
 })
 
