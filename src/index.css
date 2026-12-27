@@ -910,6 +910,8 @@ a,
   #hero {
     height: min(calc(185 * var(--u)), 100svh);
     padding-top: calc(var(--sec) + var(--top));
+    /* room under the button for the scroll cue */
+    padding-bottom: 60px;
     justify-content: space-between;
   }
   #hero + .scene {
@@ -980,11 +982,13 @@ a,
   .start .lead {
     width: auto;
   }
-  /* the button spans the whole channel: she passes under it, never over it */
+  /* as wide as its words: the channel on the right stays hers, so she never sails through the button */
   .start .btn {
-    z-index: 3;
+    justify-self: start;
     min-width: 0;
-    width: 100%;
+    gap: 12px;
+    padding: 0 14px;
+    font-size: clamp(13px, calc(4.1 * var(--u)), 16px);
   }
   .lead {
     font-size: calc(4.5 * var(--u));
