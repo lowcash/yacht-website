@@ -20,7 +20,7 @@
 
 /* One idea: a sea chart. A single aerial view of the sea and one yacht sailing it as you scroll; she always moves bow first.
    White chart margins with a scale border hold everything laid on it: the top bar, the films, the portrait.
-   Layers: chart and films 0, the yacht 2, words 3, so she sails over films and the button plate but never over a word.
+   Layers: chart and films 0, the yacht 2, words 3, and her course keeps to open sea, clear of land and prints.
    The view is as wide as the window, so 1% of it (--u) is the unit of everything on it: places, words, course. */
 :root {
   color-scheme: dark;
@@ -410,9 +410,41 @@ h2 {
 .list b + span {
   color: var(--mist);
 }
+/* the opening quotation mark hangs in the margin (its width in Anton), so every line starts on the same letter edge */
 blockquote {
   font-size: clamp(26px, calc(2.9 * var(--u)), 56px);
   white-space: nowrap;
+  text-indent: -0.464em;
+}
+blockquote em {
+  text-indent: 0;
+}
+
+/* at the foot of the first window: there is more below */
+#hero > .cue {
+  position: absolute;
+  top: calc(100vh - 52px);
+  top: calc(100svh - 52px);
+  left: calc(50% - 22px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.cue svg {
+  width: 28px;
+  height: 16px;
+  filter: drop-shadow(0 1px 3px rgb(4 34 54 / 0.7));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cue svg {
+    animation: nudge 2.4s ease-in-out infinite;
+  }
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(5px);
+  }
 }
 
 /* ---------- film and portrait: prints laid on the chart, each in the chart's own margin and scale ---------- */
@@ -727,8 +759,8 @@ a,
     font-size: 16px;
   }
   .logo img {
-    width: 58px;
-    height: 58px;
+    width: 50px;
+    height: 50px;
   }
   .menu {
     position: relative;
@@ -928,7 +960,9 @@ a,
   .start .lead {
     width: auto;
   }
+  /* the button spans the whole channel: she passes under it, never over it */
   .start .btn {
+    z-index: 3;
     min-width: 0;
     width: 100%;
   }
@@ -1008,11 +1042,11 @@ a,
 }
 @media (max-width: 700px) {
   .boat {
-    transform: translate3d(80.9vw, 112vw, 0) translate(-50%, -50%) rotate(-7.1deg);
+    transform: translate3d(87.5vw, 130vw, 0) translate(-50%, -50%) rotate(-3deg);
   }
   .shade {
-    transform: translate3d(calc(80.9vw - 0.075 * var(--len)), calc(112vw + 0.05 * var(--len)), 0) translate(-50%, -50%)
-      rotate(-7.1deg);
+    transform: translate3d(calc(87.5vw - 0.075 * var(--len)), calc(130vw + 0.05 * var(--len)), 0) translate(-50%, -50%)
+      rotate(-3deg);
   }
 }
 /* a chapter that was just jumped to takes the focus, not a ring around the whole section */

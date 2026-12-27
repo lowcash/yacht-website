@@ -4,12 +4,17 @@ import type { TrackPoint } from './water'
 /* She is a boat, not a slider: a place, a heading and a speed that is never negative. The scroll only says where she is
    wanted. Wanted astern of her, she puts the helm over, comes about in a tight arc and sails back bow first. */
 
-/** What she can see around her when she has to choose which way to turn. */
+/** left, top, right, bottom in map units */
+export type Area = [number, number, number, number]
+
+/** What she can see around her when she has to choose which way to turn, and whether to turn at all. */
 export interface Surroundings {
   /** 1 on open water, 0 on land */
   water: (x: number, y: number) => number
-  /** left, top, right, bottom of everything laid on the map, in map units */
-  busy: [number, number, number, number][]
+  /** everything laid on the map */
+  busy: Area[]
+  /** what she must not sweep over: the prints */
+  solid: Area[]
 }
 
 export function createShip(chart: Chart, around: Surroundings, tightTurn: number) {
@@ -48,7 +53,22 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     }
   }
 
-  /** The side with open water and no words. */
+  const inside = (areas: Area[], px: number, py: number) =>
+    areas.some((r) => px > r[0] && px < r[2] && py > r[1] && py < r[3])
+
+  /** Room to come about on this side: the swing of the hull and the first stretch back to the course are open sea. */
+  const room = (way: number) => {
+    for (let dx = -0.35; dx <= 1.001; dx += 0.135)
+      for (let dy = -0.75; dy <= 1.801; dy += 0.15) {
+        const px = x - way * dx * l
+        // dir is still the old one: she will sail off the other way
+        const py = y - dir * dy * l
+        if (px < 0 || px > 100 || around.water(px, py) < 0.5 || inside(around.solid, px, py)) return false
+      }
+    return true
+  }
+
+  /** The side with room and no words; 0 where the channel is too narrow to turn in. */
   const chooseSide = () => {
     const cost = (way: number) => {
       let bad = 0
@@ -58,10 +78,12 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
           const py = y + dy * l
           if (px < 5 || px > 95) bad += 2
           if (around.water(px, py) < 0.6) bad += 3
-          if (around.busy.some((r) => px > r[0] && px < r[2] && py > r[1] && py < r[3])) bad += 1
+          if (inside(around.busy, px, py)) bad += 1
         }
       return bad
     }
+    const open = [1, -1].filter(room)
+    if (open.length < 2) return open[0] ?? 0
     const left = cost(1)
     const right = cost(-1)
     if (left === right) return x > 50 ? 1 : -1
@@ -80,11 +102,13 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     // small or passing corrections of the page are not worth a turn: she simply lies still
     astern = ahead < -l * 0.5 ? astern + dt : 0
     const early = turn !== 0 && Math.abs(turn - a) > Math.PI * 0.65
-    if (astern > 0.07 && (!turn || early)) {
+    // in a narrow channel she lies still; left far enough behind, she comes back in from the window's edge
+    const way = astern > 0.07 && !turn ? chooseSide() : 0
+    if (astern > 0.07 && (way || early)) {
       dir = -dir
       astern = 0
       if (!turn) {
-        side = chooseSide()
+        side = way
         if (dir > 0 && Math.sign(a) !== side) a += side * 2 * Math.PI
         w = 0
       }
@@ -111,7 +135,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       const ds = Math.min(gap, v * dt, gap * (1 - Math.exp((-dt * (1 + far)) / 0.14)))
       if (gap < 0.01) v = 0
       if (ds > 0) {
-        const k = 1.9 / Math.max(l, v * 0.3)
+        const k = 3 / Math.max(l, v * 0.3)
         const off = x - here.x // off the course, and its change per unit sailed
         const m = lean * -dir
         const b = m + k * off

@@ -273,6 +273,11 @@ export default function App() {
             <p className='lead'>{hero.lead}</p>
             <WhatsAppButton />
           </div>
+          <a className='cue' href={`#${SERVICE_IDS[0]}`} aria-label={hero.more}>
+            <svg viewBox='0 0 28 16' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
+              <path d='M2 2l12 11L26 2' />
+            </svg>
+          </a>
         </section>
         {SERVICE_IDS.map((id) => (
           <Service key={id} id={id} />

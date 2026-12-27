@@ -55,6 +55,7 @@ export const content = {
     title: [['Yacht', 'support'], 'services'] as Line[],
     lead: 'Your premier partner for seamless yachting in\u00a0Thailand',
     action: 'Message us on WhatsApp',
+    more: 'Scroll to our services',
   },
 
   marine: {

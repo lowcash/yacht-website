@@ -1,10 +1,10 @@
 import { type Chart, PHONE, WIDE, bearing, clamp, ease, sizeAt, spot } from './chart'
 import { phone, stillness } from './media'
-import { type Surroundings, createShip } from './ship'
+import { type Area, type Surroundings, createShip } from './ship'
 import { type Print, createWater } from './water'
 
 /** Where she lies in the first window, in map units (the same places are in index.css for the page before scripts). */
-const firstBerth = (chart: Chart) => (chart === PHONE ? 112 : 33)
+const firstBerth = (chart: Chart) => (chart === PHONE ? 130 : 33)
 
 const degrees = (a: number) => (a * 180) / Math.PI
 
@@ -36,7 +36,7 @@ export function startVoyage(fleet: HTMLElement) {
   /** from this scroll on there is no map left in the window */
   let cover = 0
   let dry: Print[] = []
-  const around: Surroundings = { water: () => 1, busy: [] }
+  const around: Surroundings = { water: () => 1, busy: [], solid: [] }
   let ship = createShip(chart, around, 0.3)
   let last = 0
   let drawn = 0
@@ -55,7 +55,7 @@ export function startVoyage(fleet: HTMLElement) {
 
   /** Scroll to latitude: she keeps her place in the window, and drops anchor before the film covers the chart. */
   const goal = (scroll: number) => {
-    const first = Math.min(firstBerth(chart) * unit, height * 0.62)
+    const first = Math.min(firstBerth(chart) * unit, height * 0.7)
     const y = (scroll + first + (height * 0.5 - first) * ease(scroll / (1.2 * height))) / unit
     const over = chart.end - y // the last hull length is taken gently
     return clamp(over > chart.len ? y : chart.end - chart.len * Math.exp(over / chart.len - 1), chart.start, chart.end)
@@ -161,12 +161,14 @@ export function startVoyage(fleet: HTMLElement) {
       charted = null
     }
     readWater()
-    around.busy = all('.scene > *').map((b) => [
+    const onMap = (b: DOMRect): Area => [
       b.left / unit,
       (b.top + scrollY) / unit,
       b.right / unit,
       (b.bottom + scrollY) / unit,
-    ])
+    ]
+    around.busy = all('.scene > *').map(onMap)
+    around.solid = all('.film, .start .btn').map(onMap)
     // no light on the water where a print lies on it
     dry = all('.film, .start .btn').map((b) => [b.left, b.top + scrollY, b.width, b.height])
     cover = (document.getElementById('contact')?.offsetTop ?? max) + 10 * unit
