@@ -1,0 +1,189 @@
+import { type Chart, along, bearing, clamp, sizeAt, spot } from './chart'
+import type { TrackPoint } from './water'
+
+/* She is a boat, not a slider: a place, a heading and a speed that is never negative. The scroll only says where she is
+   wanted. Wanted astern of her, she puts the helm over, comes about in a tight arc and sails back bow first. */
+
+/** What she can see around her when she has to choose which way to turn. */
+export interface Surroundings {
+  /** 1 on open water, 0 on land */
+  water: (x: number, y: number) => number
+  /** left, top, right, bottom of everything laid on the map, in map units */
+  busy: [number, number, number, number][]
+}
+
+export function createShip(chart: Chart, around: Surroundings, tightTurn: number) {
+  const l = chart.len
+  let x = 0
+  let y = 0
+  /** heading in radians, 0 = down the page */
+  let a = 0
+  /** rate of turn, and speed */
+  let w = 0
+  let v = 0
+  /** 1 down the course, -1 back up */
+  let dir = 1
+  /** +1 comes about to the left of the window, -1 to the right */
+  let side = 1
+  /** heading she is turning to, 0 when under way */
+  let turn = 0
+  /** slope against the course, and how long she has been wanted astern */
+  let lean = 0
+  let astern = 0
+  let trail: { x: number; y: number; t: number; e: number }[] = []
+
+  /** Puts her on the course under way, with the water behind her already marked. */
+  const lay = (at: number, way: 1 | -1) => {
+    const here = spot(chart, at)
+    x = here.x
+    y = at
+    a = bearing(chart, at) + (way > 0 ? 0 : Math.PI)
+    dir = way
+    side = 1
+    w = v = turn = lean = astern = 0
+    trail = []
+    for (let i = 60; i >= 0; i--) {
+      const p = along(chart, here.s - way * (i * 0.08 + 0.2) * l)
+      trail.push({ x: p.x, y: p.y, t: -9, e: 0 })
+    }
+  }
+
+  /** The side with open water and no words. */
+  const chooseSide = () => {
+    const cost = (way: number) => {
+      let bad = 0
+      for (const dx of [0.3, 0.6, 0.85])
+        for (const dy of [-0.8, -0.4, 0, 0.4, 0.8]) {
+          const px = x - way * dx * l
+          const py = y + dy * l
+          if (px < 5 || px > 95) bad += 2
+          if (around.water(px, py) < 0.6) bad += 3
+          if (around.busy.some((r) => px > r[0] && px < r[2] && py > r[1] && py < r[3])) bad += 1
+        }
+      return bad
+    }
+    const left = cost(1)
+    const right = cost(-1)
+    if (left === right) return x > 50 ? 1 : -1
+    return left < right ? 1 : -1
+  }
+
+  const steer = (dt: number, to: number, now: number, top: number, view: number) => {
+    // left behind the window's edge: she re-enters from there, already on her way
+    if (y > top + view + l * 0.7 && to < y) lay(Math.max(to, top + view + l * 0.62), -1)
+    else if (y < top - l * 0.7 && to > y) lay(Math.min(to, top - l * 0.62), 1)
+    const here = spot(chart, y)
+    const ahead = (spot(chart, to).s - here.s) * dir
+    const gap = Math.max(0, ahead)
+    const far = Math.max(0, Math.abs(ahead) - view * 0.24) / (view * 0.08)
+
+    // small or passing corrections of the page are not worth a turn: she simply lies still
+    astern = ahead < -l * 0.5 ? astern + dt : 0
+    const early = turn !== 0 && Math.abs(turn - a) > Math.PI * 0.65
+    if (astern > 0.07 && (!turn || early)) {
+      dir = -dir
+      astern = 0
+      if (!turn) {
+        side = chooseSide()
+        if (dir > 0 && Math.sign(a) !== side) a += side * 2 * Math.PI
+        w = 0
+      }
+      turn = 1e-9
+    }
+
+    if (turn) {
+      // coming about: helm over, a tight arc, helm amidships
+      const back = dir > 0 ? 0 : side * Math.PI
+      turn = bearing(chart, y) + back || 1e-9
+      const most = 5.4 * (1 + 0.7 * clamp(Math.abs(ahead) / view, 0, 1))
+      w += (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / 0.07))
+      a += w * dt
+      v += (Math.abs(w) * tightTurn * l - v) * (1 - Math.exp(-dt / 0.09))
+      x -= Math.sin(a) * v * dt
+      y += Math.cos(a) * v * dt
+      if (Math.abs(turn - a) < 0.16) {
+        turn = 0
+        lean = Math.tan(a - bearing(chart, y) - back)
+      }
+    } else {
+      // under way along the course, easing back onto it by distance sailed, never past the place she is wanted
+      v += ((gap / 0.16) * (1 + far) - v) * (1 - Math.exp(-dt / 0.14))
+      const ds = Math.min(gap, v * dt, gap * (1 - Math.exp((-dt * (1 + far)) / 0.14)))
+      if (gap < 0.01) v = 0
+      if (ds > 0) {
+        const k = 1.9 / Math.max(l, v * 0.3)
+        const off = x - here.x // off the course, and its change per unit sailed
+        const m = lean * -dir
+        const b = m + k * off
+        const q = Math.exp(-k * ds)
+        const p = along(chart, here.s + dir * ds)
+        x = p.x + (off + b * ds) * q
+        y = p.y
+        lean = (b - k * (off + b * ds)) * q * -dir
+        v = Math.min(v, (ds / dt) * 1.5)
+        a = -Math.atan(p.dx) + Math.atan(lean) + (dir > 0 ? 0 : side * Math.PI)
+      }
+      w = 0
+    }
+
+    const stern = { x: x + Math.sin(a) * 0.2 * l, y: y - Math.cos(a) * 0.2 * l }
+    const last = trail[trail.length - 1]
+    if (Math.hypot(stern.x - last.x, stern.y - last.y) > l * 0.03) {
+      trail.push({ ...stern, t: now, e: clamp(v / (l * 1.3), 0, 1) })
+      if (trail.length > 400) trail.splice(0, 100)
+    }
+  }
+
+  /** Her track, from the bow to the oldest foam, in equal steps. */
+  const track = (now: number, steps: number) => {
+    const hull = l * sizeAt(chart, y)
+    const sin = -Math.sin(a)
+    const cos = Math.cos(a)
+    const out: TrackPoint[] = []
+    const step = 4.1 / steps
+    const live = clamp(v / (l * 1.3), 0, 1)
+    const foam = (t: number, e: number) => 0.45 + 0.55 * e * Math.exp(-(now - t) / 1.8)
+    const nose = 0.485 + 0.2
+    let i = 0
+    for (; i * step < nose; i++) {
+      const d = i * step
+      out.push({ x: x + sin * (0.485 - d) * hull, y: y + cos * (0.485 - d) * hull, d, f: foam(now, live) })
+    }
+    let px = x - sin * 0.2 * hull
+    let py = y - cos * 0.2 * hull
+    let k = trail.length - 1
+    let run = nose
+    const length = () => (k >= 0 ? Math.hypot(trail[k].x - px, trail[k].y - py) / hull : 0)
+    let seg = length()
+    for (; i <= steps; i++) {
+      const d = i * step
+      while (k >= 0 && run + seg < d) {
+        run += seg
+        px = trail[k].x
+        py = trail[k].y
+        k--
+        seg = length()
+      }
+      if (k < 0) {
+        out.push({ x: px, y: py, d, f: 0 })
+        continue
+      }
+      const q = trail[k]
+      const u = seg ? (d - run) / seg : 0
+      out.push({ x: px + (q.x - px) * u, y: py + (q.y - py) * u, d, f: foam(q.t, q.e) })
+    }
+    return out
+  }
+
+  return {
+    lay,
+    steer,
+    track,
+    get place() {
+      return { x, y, a }
+    },
+    get resting() {
+      return v < 0.05 && !turn
+    },
+  }
+}

@@ -21,10 +21,9 @@ async function prerender() {
   })
 
   try {
-    const { StaticApp, ORGANIZATION_JSON_LD } = await import(pathToFileURL(resolve(ssrOutDir, 'StaticApp.js')).href)
+    const { StaticApp } = await import(pathToFileURL(resolve(ssrOutDir, 'StaticApp.js')).href)
 
     const appHtml = renderToString(createElement(StaticApp))
-    const jsonLd = JSON.stringify(ORGANIZATION_JSON_LD, null, 2)
 
     let html = readFileSync(distIndex, 'utf8')
 
@@ -32,14 +31,7 @@ async function prerender() {
       throw new Error('dist/index.html is missing #root')
     }
 
-    html = html.replace(/<div id="root"><\/div>/, `<div id="root">${appHtml}</div>`)
-
-    const jsonLdScript = `<script type="application/ld+json">\n${jsonLd}\n    </script>`
-    if (html.includes('application/ld+json')) {
-      html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, jsonLdScript)
-    } else {
-      html = html.replace('</head>', `    ${jsonLdScript}\n  </head>`)
-    }
+    html = html.replace(/<div id="root"><\/div>/, () => `<div id="root">${appHtml}</div>`)
 
     writeFileSync(distIndex, html)
     console.log('Prerendered content into dist/index.html')

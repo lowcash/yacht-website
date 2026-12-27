@@ -1,289 +1,299 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { type Line, content } from './content'
 import './index.css'
+import {
+  EMAIL_URL,
+  NAV_SECTIONS,
+  PHONE_URL,
+  SECTION_IDS,
+  SERVICE_IDS,
+  type ServiceId,
+  WHATSAPP_URL,
+} from './lib/constants'
+import { startChapters } from './voyage/chapters'
+import { startFilms } from './voyage/films'
+import { phone } from './voyage/media'
+import { startVoyage } from './voyage/voyage'
 
-const CONTACT_EMAIL = 'info@pinkladyphuket.com'
+const { contacts, bar, hero, why, contact } = content
 
-const whatsappUrl = (service = '') =>
-  `https://wa.me/66851904836?text=${encodeURIComponent(
-    `Hello Pink Lady, I would like to enquire about your services.\nVessel name:\nMarina / location:\nService needed:${service && ` ${service}`}`,
-  )}`
-
-const SERVICE_CARDS = [
-  {
-    name: 'Marine service',
-    title: ['Marine', 'service'],
-    image: '/img/yacht/svc-marine.webp',
-    size: [900, 962],
-    focus: '22% 60%',
-    items: [
-      'Complete port clearance: arrival, departure, permits',
-      'Customs, immigration and\u00a0harbour department formalities',
-      'Technical support and\u00a0shore services for captain and\u00a0crew',
-    ],
-  },
-  {
-    name: 'Visa assistance',
-    title: ['Visa', 'assistance'],
-    image: '/img/yacht/svc-visa.webp',
-    size: [800, 923],
-    focus: '30% 50%',
-    items: [
-      'DTV, long-stay, tourist and\u00a0business visas',
-      'Fast-track immigration appointments and\u00a0extensions',
-      'Full legal documentation and\u00a0certified translations',
-    ],
-  },
-  {
-    name: 'Concierge and lifestyle',
-    title: ['Concierge', '& lifestyle'],
-    image: '/img/yacht/svc-concierge.webp',
-    size: [960, 1080],
-    focus: '40% 40%',
-    items: [
-      'VIP airport transfers and\u00a0car rental',
-      'Fine dining, event coordination and\u00a0island tours',
-      'Onboard wellness, Thai massage and\u00a0private photography',
-      'High-end onboard provisioning and\u00a0floral arrangements',
-    ],
-  },
-  {
-    name: 'Customs consultancy and coordination',
-    title: ['Customs consultancy', '& coordination'],
-    image: '/img/yacht/svc-customs.webp',
-    size: [960, 1080],
-    focus: '50% 50%',
-    items: [
-      'Expert guidance on\u00a0importing yacht spare parts and\u00a0components',
-      'Coordination and\u00a0problem-solving with\u00a0customs authorities',
-    ],
-  },
-]
-
-const NAV_TARGETS = ['services', 'why', 'contact'] as const
-/** A section is marked once its top has moved above this share of the viewport height. */
-const NAV_LINE = 0.5
-
-/** The navbar target in view: the last section past the line, or the last one at the end of the page. */
-function activeNavTarget(): (typeof NAV_TARGETS)[number] | null {
-  const { scrollY, innerHeight } = window
-  if (scrollY <= 8) return null
-  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return NAV_TARGETS[NAV_TARGETS.length - 1]
-
-  let current: (typeof NAV_TARGETS)[number] | null = null
-  for (const id of NAV_TARGETS) {
-    const section = document.getElementById(id)
-    if (section && section.getBoundingClientRect().top <= innerHeight * NAV_LINE) current = id
-  }
-  return current
+/** Text in which a word with a hyphen is never broken at it. */
+function Words({ text }: { text: string }) {
+  return text.split(/([^\s]+-[^\s]+)/).map((part, i) =>
+    i % 2 ? (
+      <span className='nw' key={i}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
 }
 
-export default function App() {
-  const film = useRef<HTMLVideoElement>(null)
-  const [playing, setPlaying] = useState(false)
-  const [solid, setSolid] = useState(false)
-  const [active, setActive] = useState<(typeof NAV_TARGETS)[number] | null>(null)
+/** Headline lines; the second part of a line drops to its own line on phones. */
+function Lines({ lines }: { lines: Line[] }) {
+  return lines.map((line, i) => (
+    <span key={i}>
+      {typeof line === 'string' ? (
+        line
+      ) : (
+        <>
+          {line[0]} <em>{line[1]}</em>
+        </>
+      )}
+      {i < lines.length - 1 && ' '}
+    </span>
+  ))
+}
+
+function List({ items }: { items: string[] }) {
+  return (
+    <ul className='list'>
+      {items.map((item) => (
+        <li key={item}>
+          <Words text={item} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function WhatsAppButton() {
+  return (
+    <a className='btn' href={WHATSAPP_URL}>
+      <span>{hero.action}</span>
+      <svg viewBox='0 0 22 12' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
+        <path d='M0 6h20M15 1l5 5-5 5' />
+      </svg>
+    </a>
+  )
+}
+
+/** A film in the chart's own frame: a still at first, the video is added by startFilms. `small` is the phone version. */
+function Film({ name, small, className = '' }: { name: string; small?: boolean; className?: string }) {
+  const phoneName = small ? `${name}-s` : undefined
+  return (
+    <figure className={`film ${className}`.trim()} data-film={name} data-small={phoneName} aria-hidden='true'>
+      <picture className='view'>
+        {phoneName && <source media='(max-width: 700px)' srcSet={`/img/film/${phoneName}.webp`} />}
+        <img src={`/img/film/${name}.webp`} alt='' loading='lazy' decoding='async' />
+      </picture>
+    </figure>
+  )
+}
+
+function TopBar({ active }: { active: string | null }) {
+  const [open, setOpen] = useState(false)
+  const menu = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    // Started from here, not by the autoplay attribute, so reduced motion never sees a frame move
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      film.current?.play().catch(() => {})
+    document.documentElement.classList.toggle('open', open)
+    const main = document.querySelector('main')
+    if (main) main.inert = open
+    if (!open) return
+    const close = () => setOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      close()
+      menu.current?.focus()
     }
-    const paint = () => {
-      setSolid(window.scrollY > 8)
-      setActive(activeNavTarget())
-    }
-    paint()
-    window.addEventListener('scroll', paint, { passive: true })
-    window.addEventListener('resize', paint)
+    window.addEventListener('keydown', onKey)
+    phone.addEventListener('change', close)
     return () => {
-      window.removeEventListener('scroll', paint)
-      window.removeEventListener('resize', paint)
+      window.removeEventListener('keydown', onKey)
+      phone.removeEventListener('change', close)
     }
-  }, [])
+  }, [open])
 
-  const toggleFilm = () => {
-    const video = film.current
-    if (!video) return
-    if (video.paused) video.play().catch(() => {})
-    else video.pause()
+  const closeOnLink = (e: React.MouseEvent) => {
+    if ((e.target as Element).closest('a')) setOpen(false)
   }
 
   return (
-    <>
-      <header className={solid ? 'bar solid' : 'bar'}>
-        <a className='logo' href='#top' aria-label='Pink Lady Yacht Support Services, back to top'>
-          <img src='/img/yacht/logo.webp' alt='' width={72} height={72} />
-        </a>
-        <nav className='nav' aria-label='Main'>
-          <a href='#services' aria-current={active === 'services' ? 'location' : undefined}>
-            <span>Services</span>
+    <header className='bar' onClickCapture={closeOnLink}>
+      <a className='logo' href='#top' aria-label={bar.home}>
+        <img src='/img/yacht/logo.webp' alt='' width={66} height={66} />
+      </a>
+      <button
+        ref={menu}
+        className='menu'
+        type='button'
+        aria-expanded={open}
+        aria-controls='nav'
+        onClick={() => setOpen(!open)}
+      >
+        <span>{open ? bar.closeMenu : bar.openMenu}</span>
+        <i aria-hidden='true' />
+      </button>
+      <nav className='nav' id='nav' aria-label={bar.navigation}>
+        {NAV_SECTIONS.map(({ id, label }) => (
+          <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>
+            {label}
           </a>
-          <a className='wide' href='#why' aria-current={active === 'why' ? 'location' : undefined}>
-            <span>Why us</span>
-          </a>
-          <a href='#contact' aria-current={active === 'contact' ? 'location' : undefined}>
-            <span>Contact</span>
-          </a>
-        </nav>
-      </header>
+        ))}
+        <WhatsAppButton />
+      </nav>
+    </header>
+  )
+}
 
-      <main id='top'>
-        <section className='hero' aria-label='Pink Lady Yacht Support Services'>
-          <video
-            ref={film}
-            poster='/poster.webp'
-            muted
-            loop
-            playsInline
-            aria-hidden='true'
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-          >
-            <source src='/video/hero-720.mp4' type='video/mp4' media='(max-width: 760px)' />
-            <source src='/video/hero-1080.webm' type='video/webm' />
-            <source src='/video/hero-1080.mp4' type='video/mp4' />
-          </video>
-          <div className='hero-copy'>
-            <h1>Yacht support services</h1>
-            <div className='hero-row'>
-              <p className='tagline'>Your premier partner for seamless yachting in&nbsp;Thailand</p>
-              <a className='btn' href={whatsappUrl()}>
-                <span>Message us on WhatsApp</span>
-              </a>
-            </div>
-          </div>
-          <button className='film' type='button' aria-label={playing ? 'Pause film' : 'Play film'} onClick={toggleFilm}>
-            <svg viewBox='0 0 16 16' aria-hidden='true'>
-              <path d={playing ? 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z' : 'M4 2l10 6-10 6z'} />
-            </svg>
-          </button>
-        </section>
+const WIDE_TILES = 6
 
-        <section className='services' id='services'>
-          <div className='head'>
-            <h2>Dedicated support for all your yacht needs</h2>
-            <p className='lead'>Choose a service to ask about it on WhatsApp.</p>
-          </div>
-          <div className='folds'>
-            {SERVICE_CARDS.map((card) => (
-              <a className='fold' key={card.name} href={whatsappUrl(card.name)}>
-                <figure>
-                  <img
-                    src={card.image}
-                    alt=''
-                    width={card.size[0]}
-                    height={card.size[1]}
-                    loading='lazy'
-                    decoding='async'
-                    style={{ objectPosition: card.focus }}
-                  />
-                </figure>
-                <h3>
-                  {card.title[0]} <br />
-                  {card.title[1]}
-                </h3>
-                <ul>
-                  {card.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <p className='act'>Ask on WhatsApp</p>
-              </a>
-            ))}
-          </div>
-        </section>
+/** The aerial map under the whole page: six tiles on wide screens (index.css hides the rest), eight on phones. */
+function Sea() {
+  return (
+    <div className='sea' aria-hidden='true'>
+      {[1, 2, 3, 4, 5, 6, 7, 8].map((tile, i) => (
+        <picture key={tile} style={{ '--i': i } as React.CSSProperties}>
+          <source media='(max-width: 700px)' srcSet={`/img/map/phone-${tile}.webp`} />
+          <img
+            src={`/img/map/${tile <= WIDE_TILES ? 'wide' : 'phone'}-${tile}.webp`}
+            alt=''
+            loading={i ? 'lazy' : undefined}
+            fetchPriority={i ? undefined : 'high'}
+            decoding='async'
+          />
+        </picture>
+      ))}
+    </div>
+  )
+}
 
-        <section className='about' id='why'>
-          <figure>
+function Fleet() {
+  const fleet = useRef<HTMLDivElement>(null)
+  useEffect(() => (fleet.current ? startVoyage(fleet.current) : undefined), [])
+  return (
+    <div className='fleet' aria-hidden='true' ref={fleet}>
+      <canvas />
+      <img className='shade' src='/img/yacht/shadow.webp' alt='' />
+      <img className='boat' src='/img/yacht/yacht.webp' alt='' />
+    </div>
+  )
+}
+
+const FILMS: Partial<Record<ServiceId, React.ReactNode>> = {
+  customs: <Film name='customs' />,
+  visas: <Film name='visas' small />,
+}
+
+function Service({ id }: { id: ServiceId }) {
+  const { title, items } = content[id]
+  return (
+    <section className='scene service' id={id}>
+      {FILMS[id]}
+      <h2>
+        <Lines lines={title} />
+      </h2>
+      <List items={items} />
+    </section>
+  )
+}
+
+function Contact() {
+  return (
+    <section className='contact' id='contact'>
+      <Film name='contact' small className='reel' />
+      <div className='ways'>
+        <figure className='film owner'>
+          <span className='view'>
             <img
-              src='/img/yacht/coverage.webp'
-              alt='Yachts at anchor on deep turquoise water, seen from above'
-              width={1100}
-              height={1127}
+              src='/img/founder.webp'
+              width={909}
+              height={1136}
+              alt={contact.founderPhoto}
               loading='lazy'
               decoding='async'
             />
-          </figure>
-          <div className='about-copy'>
-            <h2>We serve yachts across Thailand</h2>
-            <p className='lead'>
-              Seamless yacht support at&nbsp;major marinas and&nbsp;ports. With our local expertise and&nbsp;trusted
-              network, you&nbsp;can focus on&nbsp;enjoying your voyage while we handle the rest.
-            </p>
-            <div className='why'>
-              <h3>Why choose us?</h3>
-              <ul>
-                <li>
-                  <b>Local Thai expertise</b>
-                  <span>Smooth clearance and&nbsp;direct authority liaison</span>
-                </li>
-                <li>
-                  <b>End-to-end support</b>
-                  <span>Marine paperwork, visas and&nbsp;VIP concierge</span>
-                </li>
-                <li>
-                  <b>Dedicated personal care</b>
-                  <span>Direct, reliable shore support tailored to your vessel&rsquo;s schedule</span>
-                </li>
-              </ul>
-            </div>
+          </span>
+          <figcaption>{contact.founder}</figcaption>
+        </figure>
+        <div className='talk'>
+          <h2>{contact.title}</h2>
+          <p className='say'>{contact.text}</p>
+          <div className='direct'>
+            <a href={PHONE_URL}>{contacts.phone.replace(/ /g, '\u00a0')}</a>
+            <a href={EMAIL_URL}>{contacts.email}</a>
+          </div>
+          <div className='chat'>
+            <a className='btn' href={WHATSAPP_URL}>
+              <span>{contact.whatsapp}</span>
+            </a>
+            <a className='btn' href={contacts.line}>
+              <span>{contact.line}</span>
+            </a>
+          </div>
+        </div>
+        <div className='codes'>
+          <a href={WHATSAPP_URL}>
+            <img src='/img/yacht/qr-whatsapp.png' alt='' width={170} height={170} loading='lazy' />
+            {contact.openWhatsapp}
+          </a>
+          <a href={contacts.line}>
+            <img src='/img/yacht/qr-line.png' alt='' width={170} height={170} loading='lazy' />
+            {contact.openLine}
+          </a>
+        </div>
+      </div>
+      <footer className='legal'>
+        <span>
+          ©&nbsp;<span suppressHydrationWarning>{new Date().getFullYear()}</span> {content.company.name}
+        </span>
+        <span>{content.company.location}</span>
+      </footer>
+    </section>
+  )
+}
+
+export default function App() {
+  const [active, setActive] = useState<string | null>(null)
+
+  useEffect(() => startFilms(), [])
+  // after the children's effects: the voyage has measured the page by now
+  useEffect(() => startChapters(SECTION_IDS, setActive), [])
+
+  return (
+    <>
+      <TopBar active={active} />
+      <Sea />
+      <Fleet />
+      <main id='top'>
+        <section className='scene' id='hero'>
+          <h1>
+            <Lines lines={hero.title} />
+          </h1>
+          <div className='start'>
+            <p className='lead'>{hero.lead}</p>
+            <WhatsAppButton />
           </div>
         </section>
+        {SERVICE_IDS.map((id) => (
+          <Service key={id} id={id} />
+        ))}
+        <section className='scene' id='motto'>
+          <Film name='motto' small />
+          <blockquote>
+            <Lines lines={content.motto} />
+          </blockquote>
+        </section>
+        <section className='scene' id='why'>
+          <h2>
+            <Lines lines={why.title} />
+          </h2>
+          <p>{why.text}</p>
+          <ul className='list'>
+            {why.reasons.map((reason) => (
+              <li key={reason.title}>
+                <b>
+                  <Words text={reason.title} />
+                </b>
+                <span>{reason.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <Contact />
       </main>
-
-      <footer className='contact' id='contact'>
-        <h2>Connect with us</h2>
-        <div className='ways'>
-          <a className='way' href={whatsappUrl()}>
-            <div>
-              <h3>WhatsApp</h3>
-              <p className='act'>Open chat</p>
-            </div>
-            <img
-              className='qr'
-              src='/img/yacht/qr-whatsapp.png'
-              alt='WhatsApp QR code'
-              width={168}
-              height={168}
-              loading='lazy'
-            />
-          </a>
-          <a className='way' href='https://line.me/ti/p/kc-jsvtMAC'>
-            <div>
-              <h3>LINE</h3>
-              <p className='act'>Open chat</p>
-            </div>
-            <img
-              className='qr'
-              src='/img/yacht/qr-line.png'
-              alt='LINE QR code'
-              width={168}
-              height={168}
-              loading='lazy'
-            />
-          </a>
-          <a className='way' href='tel:+66851904836'>
-            <div>
-              <h3>Phone</h3>
-              <p className='act'>+66 85 190 4836</p>
-            </div>
-          </a>
-          <a className='way' href={`mailto:${CONTACT_EMAIL}`}>
-            <div>
-              <h3>Email</h3>
-              <p className='act'>{CONTACT_EMAIL}</p>
-            </div>
-          </a>
-        </div>
-        <div className='foot'>
-          <img src='/img/yacht/logo.webp' alt='Pink Lady' width={128} height={128} loading='lazy' />
-          <p>&ldquo;Effortless cruising, exceptional local care.&rdquo;</p>
-          <a className='site' href='https://pinkladyphuket.com' rel='noopener'>
-            pinkladyphuket.com
-          </a>
-        </div>
-      </footer>
     </>
   )
 }

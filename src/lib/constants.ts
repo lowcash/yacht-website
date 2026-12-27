@@ -1,158 +1,87 @@
-import { Anchor, Banknote, FileCheck, Fuel, Handshake, Package, Ship, Wrench } from 'lucide-react'
+import { type Line, content } from '../content.ts'
 
-const SITE_URL = 'https://pinkladyphuket.com'
+const { company, contacts, seo } = content
 
-export const SECTION_IDS = ['hero', 'services', 'about', 'contact'] as const
-export type SectionId = (typeof SECTION_IDS)[number]
+/** The chapters of the page in order; each id is the section's anchor and its key in the content file. */
+export const SERVICE_IDS = ['marine', 'customs', 'visas', 'concierge'] as const
+export type ServiceId = (typeof SERVICE_IDS)[number]
 
 export const NAV_SECTIONS = [
-  { id: 'hero' as const, label: 'Home' },
-  { id: 'services' as const, label: 'Services' },
-  { id: 'about' as const, label: 'About' },
-  { id: 'contact' as const, label: 'Contact' },
+  ...SERVICE_IDS.map((id) => ({ id: id as string, label: content[id].menu })),
+  { id: 'why', label: content.bar.whyUs },
+  { id: 'contact', label: content.bar.contact },
 ]
+export const SECTION_IDS = NAV_SECTIONS.map((section) => section.id)
 
-export const HERO_TAGLINES = [
-  'Excellence in Every Wave',
-  'Where Luxury Meets the Sea',
-  'Your Voyage, Our Commitment',
-  'Setting Sail with Distinction',
-  'Navigating Dreams, Delivering Excellence',
-  'Beyond Service, Beyond Expectations',
-  'The Art of Yachting Perfected',
-  'Seamless Service, Endless Horizons',
-  'Charting Your Course to Perfection',
-  'Where Every Detail Matters',
-] as const
+export const WHATSAPP_URL = `https://wa.me/${contacts.whatsapp}?text=${encodeURIComponent(contacts.enquiry)}`
+export const PHONE_URL = `tel:${contacts.phone.replace(/[^+\d]/g, '')}`
+export const EMAIL_URL = `mailto:${contacts.email}`
 
-export function pickTagline(random: () => number = Math.random) {
-  return HERO_TAGLINES[Math.floor(random() * HERO_TAGLINES.length)]
-}
+const plain = (lines: Line[]) => lines.flat().join(' ')
 
-export const PORTS = ['Phuket', 'Krabi', 'Koh Samui'] as const
-
-export const COMPANY_INFO = {
-  name: 'Pink Lady Yachting Support Services',
-  shortName: 'Pink Lady Yachting Services',
-  tagline: 'Premium Yachting Support Services in Thailand',
-  description:
-    'Professional yacht support services in Thailand. Provisioning, logistics, maintenance, bunkering, and yacht management in Phuket, Krabi, and Koh Samui.',
-  analyticsDisclosure:
-    'This site uses anonymous Vercel Web Analytics for aggregate visit statistics without advertising cookies.',
-  email: 'info@pinkladyphuket.com',
-  phone: '+66851904836',
-  phoneDisplay: '+66 85 190 4836',
-  whatsappNumber: '66851904836',
-  whatsappMessage: "Hello Pink Lady! I'd like to inquire about your yacht services.",
-  address: '141, 2, Mai Khao, Thalang District, Phuket 83110, Thailand',
-  locationName: 'Phuket Yacht Haven Marina',
-  mapLink: 'https://maps.app.goo.gl/hFHh1NGk5wp2XoRg9',
-  url: SITE_URL,
-}
-
-export const SERVICES = [
-  {
-    id: 'provisioning',
-    title: 'Provisioning',
-    description: 'Complete yachting provisioning services',
-    details:
-      'From fresh provisions to specialized equipment, we source and deliver everything your yacht needs with efficiency and care.',
-    icon: Package,
-  },
-  {
-    id: 'logistics',
-    title: 'Logistics',
-    description: 'Seamless coordination & delivery',
-    details:
-      'Expert coordination of all yachting operations including berth arrangements, crew changes, and cargo handling across Thailand.',
-    icon: Anchor,
-  },
-  {
-    id: 'maintenance',
-    title: 'Maintenance',
-    description: 'Expert technical support',
-    details:
-      'Comprehensive maintenance services with certified technicians ensuring your vessel operates at peak performance.',
-    icon: Wrench,
-  },
-  {
-    id: 'bunkering',
-    title: 'Bunkering',
-    description: 'Fuel supply & management',
-    details: 'Reliable fuel supply services with competitive pricing and quality assurance for all vessel types.',
-    icon: Fuel,
-  },
-  {
-    id: 'formalities',
-    title: 'Formalities',
-    description: 'Customs & immigration',
-    details: 'Complete assistance with customs clearance, immigration procedures, and all regulatory documentation.',
-    icon: FileCheck,
-  },
-  {
-    id: 'banking',
-    title: 'Banking Services',
-    description: 'Financial assistance',
-    details: 'Currency exchange, payment processing, and financial coordination for smooth operations in Thai waters.',
-    icon: Banknote,
-  },
-  {
-    id: 'management',
-    title: 'Yachting Management',
-    description: 'Full vessel management',
-    details:
-      'Comprehensive yachting management including crew coordination, maintenance scheduling, and operational oversight.',
-    icon: Ship,
-  },
-  {
-    id: 'sales',
-    title: 'Sales & Charter',
-    description: 'Brokerage services',
-    details: 'Professional yachting sales and charter services connecting owners with qualified buyers and charterers.',
-    icon: Handshake,
-  },
-]
-
-export function buildOrganizationJsonLd() {
+function buildOrganizationJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    '@id': `${COMPANY_INFO.url}/#business`,
-    name: COMPANY_INFO.shortName,
-    description: COMPANY_INFO.description,
-    url: `${COMPANY_INFO.url}/`,
-    telephone: COMPANY_INFO.phone,
-    email: COMPANY_INFO.email,
+    '@id': `${company.url}/#business`,
+    name: company.name,
+    description: seo.description,
+    url: `${company.url}/`,
+    image: `${company.url}/og-image.png`,
+    telephone: PHONE_URL.replace('tel:', ''),
+    email: contacts.email,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: COMPANY_INFO.address,
-      addressCountry: 'Thailand',
-      addressRegion: 'Phuket',
+      streetAddress: company.street,
+      addressCountry: company.country,
+      addressRegion: company.region,
     },
-    areaServed: [
-      { '@type': 'City', name: 'Phuket' },
-      { '@type': 'City', name: 'Krabi' },
-      { '@type': 'City', name: 'Koh Samui' },
-    ],
-    knowsAbout: [
-      'Yacht support',
-      'Yacht management',
-      'Marine logistics',
-      'Yacht provisioning',
-      'Bunkering',
-      'Yacht maintenance',
-      'Marine services',
-    ],
+    areaServed: company.servedPlaces.map((name) => ({ '@type': 'City', name })),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'Yacht Support Services',
-      itemListElement: SERVICES.slice(0, 4).map((service) => ({
+      name: plain(content.hero.title),
+      itemListElement: SERVICE_IDS.map((id) => ({
         '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: service.title.startsWith('Yacht') ? service.title : `Yacht ${service.title}`,
-        },
+        itemOffered: { '@type': 'Service', name: plain(content[id].title), description: content[id].items.join('; ') },
       })),
     },
+  }
+}
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/** Fills the {{name}} places in index.html (see vite.config.ts). */
+export function fillHead(html: string) {
+  const values: Record<string, string> = {
+    title: escapeHtml(seo.title),
+    description: escapeHtml(seo.description),
+    keywords: escapeHtml(seo.keywords),
+    company: escapeHtml(company.name),
+    url: escapeHtml(company.url),
+    jsonLd: JSON.stringify(buildOrganizationJsonLd(), null, 2)
+      .replace(/\u00a0/g, ' ')
+      .replace(/</g, '\\u003c'),
+  }
+  return html.replace(/\{\{(\w+)\}\}/g, (_, name: string) => {
+    if (!(name in values)) throw new Error(`index.html asks for an unknown value: ${name}`)
+    return values[name]
+  })
+}
+
+export function buildManifest() {
+  return {
+    name: company.name,
+    short_name: company.shortName,
+    description: seo.description,
+    start_url: '/',
+    scope: '/',
+    display: 'browser',
+    background_color: '#0f2a49',
+    theme_color: '#ffffff',
+    icons: [
+      { src: '/favicon.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
   }
 }

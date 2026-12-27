@@ -69,7 +69,7 @@ Loop: 332778 anchorage, 6346159 sailing aerial, 237117 sailing yacht. Slot 1 wai
 
 ## Revision 2026-12-25 (current loop: loop draft v4)
 
-Loop: 26 s, 24 fps, 1920x1080, no audio, cross-fades including the loop point. Master: `~/Agent OS/outputs/yacht-website/2026-12-24-loop-draft/yacht-loop-v4.mp4`; source files in `~/Agent OS/outputs/yacht-website/2026-12-24-stock/`. Pexels License: free commercial use, no attribution required, modification allowed; no selling of unaltered clips, no implied endorsement. Pixabay Content License as above.
+Loop: 26 s, 24 fps, 1920x1080, no audio, cross-fades including the loop point. Master: `~/Agent OS/yacht-website/2026-12-24-loop-draft/yacht-loop-v4.mp4`; source files in `~/Agent OS/yacht-website/2026-12-24-stock/`. Pexels License: free commercial use, no attribution required, modification allowed; no selling of unaltered clips, no implied endorsement. Pixabay Content License as above.
 
 | Shot | Source                                                           | Licence                 | Page                                   |
 | ---- | ---------------------------------------------------------------- | ----------------------- | -------------------------------------- |
@@ -81,3 +81,29 @@ Loop: 26 s, 24 fps, 1920x1080, no audio, cross-fades including the loop point. M
 | -    | Pexels 18303209, headland and beach: in the download set, unused | Pexels License          | https://www.pexels.com/video/18303209/ |
 
 Outputs: `public/video/hero-1080.webm` and `.mp4` (desktop), `hero-720.mp4` (up to 760 px wide); the poster (`public/poster.webp`, `.avif`) is the first frame.
+
+## Revision 2026-12-27 (sea chart design: four films, one aerial map)
+
+The single hero loop above (loop draft v4 and all earlier ones) is no longer on the site; its files are removed from `public/`. Source list with every search and rejected clip: `~/Agent OS/yacht-website/2026-12-25-playful-mockup/assets/SOURCES.md`. Licences were read on 2026-12-25 and 2026-12-26. Unsplash License: free commercial use, edits allowed, no attribution; no selling of unmodified copies. The page names no place in the films, because most locations are not confirmed.
+
+Films, all without sound, H.264, in `public/video/` with stills in `public/img/film/` (`-s` is the phone version):
+
+| File                   | Source                                                                                                                               | Licence                 | Location                     | Changes                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- | ---------------------------- | -------------------------------------------------------------------------------- |
+| `customs`              | Pexels 13102103, https://www.pexels.com/video/13102103/                                                                              | Pexels License          | not confirmed                | 11 s loop, light grade, cropped to 680x900                                       |
+| `visas`, `visas-s`     | Pexels 18303209, https://www.pexels.com/video/18303209/                                                                              | Pexels License          | Phuket by eye, not confirmed | 11 s loop, light grade, cropped to 1320x900 and 800x480                          |
+| `motto`, `motto-s`     | Pixabay 332778 (FlyMore), https://pixabay.com/videos/drone-aerial-phuket-thailand-332778/                                            | Pixabay Content License | Phuket (title)               | one shot slowed with interpolated frames, seam cross-faded, 1600x900 and 800x480 |
+| `contact`, `contact-s` | Pexels 28883739 (HUAHIN PILOT LAND & REAL ESTATE DRONER), https://www.pexels.com/video/aerial-view-of-koh-heh-island-beach-28883739/ | Pexels License          | Koh He, Phuket (uploader)    | 13 s loop, brighter, light teal grade, cropped to 1600x740 and 810x540           |
+
+The map in `public/img/map/` (six wide tiles, eight phone tiles) is one composed picture, graded, scaled and blended from:
+
+| Part                   | Source                                                                                                                       | Licence                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| islands at the end     | Denys Nevozhai, https://commons.wikimedia.org/wiki/File:Ao_Nang,_Thailand_(Unsplash).jpg                                     | CC0 as labelled on Commons |
+| resort beach and jetty | Ishan @seefromthesky, https://commons.wikimedia.org/wiki/File:Home_1_(Unsplash).jpg (place not stated)                       | CC0 as labelled on Commons |
+| rocks                  | Alex Blajan, https://commons.wikimedia.org/wiki/File:Rocky_coastline_drone_view_(Unsplash).jpg                               | CC0 as labelled on Commons |
+| marina                 | a frame of Pexels 8302956, https://www.pexels.com/video/8302956/                                                             | Pexels License             |
+| shallows and reef      | @mike_swigunski (Ibiza, water only), https://unsplash.com/photos/a-white-boat-floating-on-top-of-a-body-of-water-H9mQC5pNzP0 | Unsplash License           |
+| open sea               | @nikldn (Thailand, water only), https://unsplash.com/photos/aerial-photography-of-white-yacht-on-calm-waters-t-6GW8T6Jsc     | Unsplash License           |
+
+`public/img/yacht/yacht.webp` and `shadow.webp`: cut out of a photo by @vicecityyachtclub, https://unsplash.com/photos/white-yacht-on-dark-calm-water-oP5Kq7ivCog, Unsplash License (one person painted out). `public/img/founder.webp`: the owner's own photo. Wake and light on the water: own code (`src/voyage/water.ts`); the `*-water.png` masks are own work. Fonts: Anton and Poppins, SIL Open Font License 1.1, latin subsets.

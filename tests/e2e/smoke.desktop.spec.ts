@@ -11,7 +11,7 @@ test.describe('Desktop navigation', () => {
   test('top bar links point at the sections', async ({ page }) => {
     const nav = page.getByRole('navigation', { name: 'Main' })
     await expect(nav.getByRole('link', { name: 'Why us' })).toHaveAttribute('href', '#why')
-    await expect(nav.getByRole('link', { name: 'Services' })).toHaveAttribute('href', '#services')
+    await expect(nav.getByRole('link', { name: 'Marine' })).toHaveAttribute('href', '#marine')
     await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact')
   })
 

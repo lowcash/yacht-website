@@ -1,76 +1,39 @@
 <!doctype html>
+<!-- Every value in double braces is filled from src/content.ts (fillHead in src/lib/constants.ts). Change texts there, not here. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pink Lady Yachting Services • Premium Yacht Management in Thailand</title>
-    <meta name="application-name" content="Pink Lady Yachting Services" />
-    <meta
-      name="description"
-      content="Professional yacht support services in Thailand. Provisioning, logistics, maintenance, bunkering, and yacht management in Phuket, Krabi, and Koh Samui."
-    />
-    <meta
-      name="keywords"
-      content="Yacht Support Services, Yacht Management Thailand, Phuket Yacht Services, Marine Support Services, Yacht Provisioning, Yacht Logistics, Yacht Maintenance, Bunkering Services, Pink Lady Yacht"
-    />
-    <meta name="author" content="Pink Lady Yacht Support Services" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{title}}</title>
+    <meta name="application-name" content="{{company}}" />
+    <meta name="description" content="{{description}}" />
+    <meta name="keywords" content="{{keywords}}" />
+    <meta name="author" content="{{company}}" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#163b61" />
+    <meta name="theme-color" content="#ffffff" />
 
-    <link rel="canonical" href="https://pinkladyphuket.com/" />
+    <link rel="canonical" href="{{url}}/" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/anton-400.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-400.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-500.woff2" crossorigin />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Pink Lady Yachting Services" />
-    <meta property="og:url" content="https://pinkladyphuket.com/" />
-    <meta property="og:title" content="Pink Lady Yachting Services • Premium Yacht Management in Thailand" />
-    <meta
-      property="og:description"
-      content="Professional yacht support services in Thailand. Provisioning, logistics, maintenance, bunkering, and yacht management in Phuket, Krabi, and Koh Samui."
-    />
-    <meta property="og:image" content="https://pinkladyphuket.com/og-image.png" />
+    <meta property="og:site_name" content="{{company}}" />
+    <meta property="og:url" content="{{url}}/" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:image" content="{{url}}/og-image.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Pink Lady Yachting Services • Premium Yacht Management in Thailand" />
-    <meta
-      name="twitter:description"
-      content="Professional yacht support services in Thailand. Provisioning, logistics, maintenance, bunkering, and yacht management in Phuket, Krabi, and Koh Samui."
-    />
-    <meta name="twitter:image" content="https://pinkladyphuket.com/og-image.png" />
+    <meta name="twitter:title" content="{{title}}" />
+    <meta name="twitter:description" content="{{description}}" />
+    <meta name="twitter:image" content="{{url}}/og-image.png" />
 
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "@id": "https://pinkladyphuket.com/#business",
-        "name": "Pink Lady Yachting Services",
-        "description": "Professional yacht support services in Thailand. Provisioning, logistics, maintenance, bunkering, and yacht management in Phuket, Krabi, and Koh Samui.",
-        "url": "https://pinkladyphuket.com/",
-        "telephone": "+66851904836",
-        "email": "info@pinkladyphuket.com",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "141, 2, Mai Khao, Thalang District, Phuket 83110, Thailand",
-          "addressCountry": "Thailand",
-          "addressRegion": "Phuket"
-        },
-        "areaServed": [
-          { "@type": "City", "name": "Phuket" },
-          { "@type": "City", "name": "Krabi" },
-          { "@type": "City", "name": "Koh Samui" }
-        ],
-        "knowsAbout": [
-          "Yacht support",
-          "Yacht management",
-          "Marine logistics",
-          "Yacht provisioning",
-          "Bunkering",
-          "Yacht maintenance",
-          "Marine services"
-        ]
-      }
+      {{jsonLd}}
     </script>
   </head>
   <body>

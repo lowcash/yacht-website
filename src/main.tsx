@@ -1,5 +1,5 @@
 import { Analytics } from '@vercel/analytics/react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 
 import App from './App.tsx'
 import './index.css'
@@ -13,9 +13,13 @@ if (!rootElement) {
 const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
 const shouldRenderAnalytics = import.meta.env.PROD && !isLocalHost
 
-createRoot(rootElement).render(
+const page = (
   <>
     <App />
     {shouldRenderAnalytics ? <Analytics /> : null}
-  </>,
+  </>
 )
+
+// The build writes the finished page into #root (scripts/prerender.mjs); the dev server leaves it empty.
+if (rootElement.hasChildNodes()) hydrateRoot(rootElement, page)
+else createRoot(rootElement).render(page)
