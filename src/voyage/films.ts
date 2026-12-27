@@ -1,3 +1,4 @@
+import { asset } from '../lib/asset'
 import { phone, stillness } from './media'
 
 interface Film {
@@ -39,7 +40,7 @@ export function startFilms() {
         video.muted = video.loop = video.playsInline = true
         video.preload = 'auto'
         video.tabIndex = -1
-        video.src = `/video/${(phone.matches && f.el.dataset.small) || f.el.dataset.film}.mp4`
+        video.src = asset(`/video/${(phone.matches && f.el.dataset.small) || f.el.dataset.film}.mp4`)
         video.addEventListener('playing', () => video.classList.add('on'), { once: true })
         f.video = video
         f.el.querySelector('.view')?.append(video)

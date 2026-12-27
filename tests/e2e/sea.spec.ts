@@ -64,3 +64,47 @@ test('the yacht keeps to open sea, all the way down and back', async ({ page }) 
   })
   expect(fouls).toEqual([])
 })
+
+// However fast the page is scrolled, she never jumps: between two frames she moves on the map by a bounded step.
+test('the yacht never jumps, however the page is scrolled', async ({ page }) => {
+  test.setTimeout(120_000)
+  await gotoHome(page)
+  const worst = await page.evaluate(async () => {
+    const boat = document.querySelector<HTMLElement>('.boat')!
+    const frame = () => new Promise<number>(requestAnimationFrame)
+    const max = document.documentElement.scrollHeight - innerHeight
+    const at = () => {
+      const m = new DOMMatrix(getComputedStyle(boat).transform)
+      const screen = m.f + boat.offsetHeight / 2
+      return { x: m.e, y: screen + scrollY, seen: screen > -boat.offsetHeight / 2 && screen < innerHeight }
+    }
+    let last = at()
+    let then = await frame()
+    let worst = 0
+    const look = async () => {
+      const time = await frame()
+      const now = at()
+      // as a share of the fastest she may go in the time between these two looks
+      const may = 1.6 * innerHeight * Math.min(0.1, Math.max(1 / 60, (time - then) / 1000)) + 4
+      const r = now.seen && last.seen ? Math.hypot(now.x - last.x, now.y - last.y) / may : 0
+      worst = Math.max(worst, r)
+      last = now
+      then = time
+    }
+    const go = async (to: number, step: number) => {
+      while (Math.abs(scrollY - to) > 1) {
+        const next = to > scrollY ? Math.min(to, scrollY + step) : Math.max(to, scrollY - step)
+        scrollTo({ top: next, behavior: 'instant' })
+        await look()
+      }
+      for (let i = 0; i < 90; i++) await look()
+    }
+    await go(max, 80)
+    await go(max - 4 * innerHeight, 12)
+    await go(max, max)
+    await go(max / 3, max)
+    await go(0, 30)
+    return worst
+  })
+  expect(worst).toBeLessThan(1)
+})

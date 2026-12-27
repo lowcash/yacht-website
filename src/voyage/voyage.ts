@@ -1,3 +1,4 @@
+import { asset } from '../lib/asset'
 import { type Chart, PHONE, WIDE, bearing, clamp, ease, sizeAt, spot } from './chart'
 import { phone, stillness } from './media'
 import { type Area, type Surroundings, createShip } from './ship'
@@ -56,7 +57,10 @@ export function startVoyage(fleet: HTMLElement) {
   /** Scroll to latitude: she keeps her place in the window, and drops anchor before the film covers the chart. */
   const goal = (scroll: number) => {
     const first = Math.min(firstBerth(chart) * unit, height * 0.7)
-    const y = (scroll + first + (height * 0.5 - first) * ease(scroll / (1.2 * height))) / unit
+    const raw = (scroll + first + (height * 0.5 - first) * ease(scroll / (1.2 * height))) / unit
+    // towards the end she is wanted higher in the window: on the way back up she weighs anchor at once
+    const view = height / unit
+    const y = raw - view * 0.3 * ease((raw - (chart.end - view)) / view)
     const over = chart.end - y // the last hull length is taken gently
     return clamp(over > chart.len ? y : chart.end - chart.len * Math.exp(over / chart.len - 1), chart.start, chart.end)
   }
@@ -122,7 +126,7 @@ export function startVoyage(fleet: HTMLElement) {
         px[4 * (clamp(Math.round((y / asked.tall) * h), 0, h - 1) * w + clamp(Math.round((x / 100) * w), 0, w - 1))] /
         255
     }
-    image.src = asked.water
+    image.src = asset(asked.water)
   }
 
   const setup = () => {

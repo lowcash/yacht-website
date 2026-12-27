@@ -35,6 +35,9 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
   /** slope against the course, and how long she has been wanted astern */
   let lean = 0
   let astern = 0
+  /** turning on the spot, and going astern out of a place too narrow for any turn */
+  let pivot = false
+  let backing = false
   let trail: { x: number; y: number; t: number; e: number }[] = []
 
   /** Puts her on the course under way, with the water behind her already marked. */
@@ -46,6 +49,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     dir = way
     side = 1
     w = v = turn = lean = astern = 0
+    pivot = backing = false
     trail = []
     for (let i = 60; i >= 0; i--) {
       const p = along(chart, here.s - way * (i * 0.08 + 0.2) * l)
@@ -90,10 +94,29 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     return left < right ? 1 : -1
   }
 
+  /** Room to turn on the spot: nothing but open sea under the circle her hull sweeps. */
+  const clear = () => {
+    const half = 0.5 * l * sizeAt(chart, y)
+    for (let i = 0; i < 24; i++)
+      for (const r of [0.4, 0.7, 1]) {
+        const px = x + Math.cos((i * Math.PI) / 12) * r * half
+        const py = y + Math.sin((i * Math.PI) / 12) * r * half
+        if (around.water(px, py) < 0.5 || inside(around.solid, px, py)) return false
+      }
+    return true
+  }
+
   const steer = (dt: number, to: number, now: number, top: number, view: number) => {
+    /* her fastest, however far the page has run ahead of her */
+    const fast = view * 1.5
     // left behind the window's edge: she re-enters from there, already on her way
-    if (y > top + view + l * 0.7 && to < y) lay(Math.max(to, top + view + l * 0.62), -1)
-    else if (y < top - l * 0.7 && to > y) lay(Math.min(to, top - l * 0.62), 1)
+    if (y > top + view + l * 1.25 && to < y) {
+      lay(Math.max(to, top + view + l * 1.2), -1)
+      v = fast
+    } else if (y < top - l * 1.25 && to > y) {
+      lay(Math.min(to, top - l * 1.2), 1)
+      v = fast
+    }
     const here = spot(chart, y)
     const ahead = (spot(chart, to).s - here.s) * dir
     const gap = Math.max(0, ahead)
@@ -102,48 +125,57 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     // small or passing corrections of the page are not worth a turn: she simply lies still
     astern = ahead < -l * 0.5 ? astern + dt : 0
     const early = turn !== 0 && Math.abs(turn - a) > Math.PI * 0.65
-    // in a narrow channel she lies still; left far enough behind, she comes back in from the window's edge
-    const way = astern > 0.07 && !turn ? chooseSide() : 0
+    const wanted = astern > 0.07 && !turn
+    let way = wanted ? chooseSide() : 0
+    const onTheSpot = wanted && !way && clear()
+    if (onTheSpot) way = x > 50 ? 1 : -1
     if (astern > 0.07 && (way || early)) {
       dir = -dir
       astern = 0
+      backing = false
       if (!turn) {
         side = way
+        pivot = onTheSpot
         if (dir > 0 && Math.sign(a) !== side) a += side * 2 * Math.PI
         w = 0
       }
       turn = 1e-9
-    }
+    } else if (wanted) backing = true
 
     if (turn) {
-      // coming about: helm over, a tight arc, helm amidships
+      // coming about: helm over, a tight arc (or on the spot, on the thrusters), helm amidships
       const back = dir > 0 ? 0 : side * Math.PI
       turn = bearing(chart, y) + back || 1e-9
-      const most = 5.4 * (1 + 0.7 * clamp(Math.abs(ahead) / view, 0, 1))
-      w += (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / 0.07))
+      const most = pivot ? 5.5 : 5.4 * (1 + 0.7 * clamp(Math.abs(ahead) / view, 0, 1))
+      w += (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / (pivot ? 0.11 : 0.07)))
       a += w * dt
-      v += (Math.abs(w) * tightTurn * l - v) * (1 - Math.exp(-dt / 0.09))
+      v += ((pivot ? 0 : Math.abs(w) * tightTurn * l) - v) * (1 - Math.exp(-dt / 0.09))
       x -= Math.sin(a) * v * dt
       y += Math.cos(a) * v * dt
-      if (Math.abs(turn - a) < 0.16) {
+      if (Math.abs(turn - a) < (pivot ? 0.05 : 0.16)) {
         turn = 0
         lean = Math.tan(a - bearing(chart, y) - back)
       }
     } else {
-      // under way along the course, easing back onto it by distance sailed, never past the place she is wanted
-      v += ((gap / 0.16) * (1 + far) - v) * (1 - Math.exp(-dt / 0.14))
-      const ds = Math.min(gap, v * dt, gap * (1 - Math.exp((-dt * (1 + far)) / 0.14)))
-      if (gap < 0.01) v = 0
+      // under way along the course, easing back onto it by distance sailed, never past the place she is wanted.
+      // Where she cannot turn at all she goes astern instead, slowly, and turns as soon as there is room.
+      if (ahead >= 0) backing = false
+      const sense = backing ? -dir : dir
+      const left = backing ? -ahead : gap
+      const want = Math.min((left / 0.16) * (1 + far), backing ? fast * 0.5 : fast)
+      v += (want - v) * (1 - Math.exp(-dt / (want > v ? 0.3 : 0.14)))
+      const ds = Math.min(left, v * dt, left * (1 - Math.exp((-dt * (1 + far)) / 0.14)))
+      if (left < 0.01) v = 0
       if (ds > 0) {
         const k = 3 / Math.max(l, v * 0.3)
         const off = x - here.x // off the course, and its change per unit sailed
-        const m = lean * -dir
+        const m = backing ? 0 : lean * -dir
         const b = m + k * off
         const q = Math.exp(-k * ds)
-        const p = along(chart, here.s + dir * ds)
+        const p = along(chart, here.s + sense * ds)
         x = p.x + (off + b * ds) * q
         y = p.y
-        lean = (b - k * (off + b * ds)) * q * -dir
+        lean = backing ? lean * q : (b - k * (off + b * ds)) * q * -dir
         v = Math.min(v, (ds / dt) * 1.5)
         a = -Math.atan(p.dx) + Math.atan(lean) + (dir > 0 ? 0 : side * Math.PI)
       }

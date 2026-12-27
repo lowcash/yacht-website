@@ -119,7 +119,8 @@ export const content = {
   contact: {
     title: 'Heading to\u00a0Thailand?',
     text: 'Send us your vessel name, marina and\u00a0arrival dates. We take it from\u00a0there.',
-    founder: 'Founder',
+    founder: 'Papimon Sanboot',
+    founderRole: 'Founder & Managing Director',
     founderPhoto: 'The founder of Pink Lady in a white uniform shirt, on a boat at sea',
     whatsapp: 'WhatsApp',
     line: 'LINE',

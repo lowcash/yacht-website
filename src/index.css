@@ -96,7 +96,9 @@ em {
   white-space: nowrap;
 }
 .btn {
+  /* its own layer above the yacht's: she passes under the whole button, never between its ground and its words */
   position: relative;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -431,6 +433,18 @@ blockquote em {
   width: 44px;
   height: 44px;
 }
+#hero > .cue {
+  transition:
+    opacity 0.25s ease,
+    visibility 0s;
+}
+.scrolled #hero > .cue {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
+}
 .cue svg {
   width: 28px;
   height: 16px;
@@ -575,6 +589,12 @@ blockquote em {
 .owner .view::after {
   display: none;
 }
+.owner figcaption span {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+}
 .owner figcaption {
   padding-top: calc(var(--m) + 4px);
   font-size: 16px;
@@ -583,7 +603,7 @@ blockquote em {
   text-align: center;
 }
 .owner::before {
-  bottom: calc(var(--m) * 2 + 24px - var(--scale) - 1px);
+  bottom: calc(var(--m) * 2 + 42px - var(--scale) - 1px);
 }
 .say {
   max-width: 27em;

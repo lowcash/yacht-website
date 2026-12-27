@@ -45,7 +45,11 @@ function current(ids: readonly string[]) {
 export function startChapters(ids: readonly string[], onChapter: (id: string | null) => void) {
   const stop = new AbortController()
   const { signal } = stop
-  const mark = () => onChapter(current(ids))
+  const mark = () => {
+    // the cue at the foot of the first window is only for a page that has not been scrolled
+    document.documentElement.classList.toggle('scrolled', scrollY > 24)
+    onChapter(current(ids))
+  }
 
   addEventListener('scroll', mark, { passive: true, signal })
   addEventListener('resize', mark, { signal })

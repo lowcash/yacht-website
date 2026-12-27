@@ -31,7 +31,8 @@ test.describe('Contact flow', () => {
     await portrait.scrollIntoViewIfNeeded()
     await expect(portrait).toBeVisible()
     await expect.poll(() => portrait.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0)
-    await expect(page.locator('figcaption')).toHaveText(content.contact.founder)
+    await expect(page.locator('figcaption')).toContainText(content.contact.founder)
+    await expect(page.locator('figcaption')).toContainText(content.contact.founderRole)
   })
 
   test('the top bar leads to the contact section', async ({ page }) => {

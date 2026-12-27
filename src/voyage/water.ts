@@ -75,6 +75,10 @@ export function createWater(canvas: HTMLCanvasElement) {
       float net = pow(1. - abs(a - b), 6.);
       float spark = smoothstep(.94, 1., net) * smoothstep(.55, .8, swell) * smoothstep(.62, .9, vn(p*3.7 + t*.35));
       float l = net * smoothstep(.38, .8, swell) * .07 + spark * .12, d = (1. - smoothstep(.2, .52, swell)) * .07;
+      /* the swell itself: two trains of soft crests running across each other */
+      float bend = 1.6 * (sin(p.x*.31 + p.y*.11) + sin(p.y*.23 - p.x*.07));
+      float s = sin(dot(p, vec2(.45,1.15)) + bend - t*1.9) * .65 + sin(dot(p, vec2(-.9,.62)) - bend - t*1.35) * .35;
+      l += pow(max(s, 0.), 2.) * .10; d += pow(max(-s, 0.), 2.) * .12;
       l *= sea; d *= sea;
       gl_FragColor = vec4(vec3(.86,1.,.98) * l + vec3(.0,.09,.14) * d, l + d);
     }`,

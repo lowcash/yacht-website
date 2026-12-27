@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#0e5f7c"/><stop offset=".5" stop-color="#083a5c"/><stop offset="1" stop-color="#051a36"/></linearGradient>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="560" cy="440" r="520"><stop offset="0" stop-color="#37c6d0" stop-opacity=".55"/><stop offset="1" stop-color="#37c6d0" stop-opacity="0"/></radialGradient>
+<linearGradient id="main" gradientUnits="userSpaceOnUse" x1="190" y1="640" x2="620" y2="300"><stop offset="0" stop-color="#ffb3c6"/><stop offset=".35" stop-color="#ff5f9f"/><stop offset=".8" stop-color="#e8237c"/><stop offset="1" stop-color="#b80f60"/></linearGradient>
+<linearGradient id="jib" gradientUnits="userSpaceOnUse" x1="600" y1="560" x2="900" y2="480"><stop offset="0" stop-color="#ffc3d5"/><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#ffdbe6"/></linearGradient>
+<linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9d6e4"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="-6" dy="18" stdDeviation="20" flood-color="#021024" flood-opacity=".5"/></filter>
+<filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+<clipPath id="cm"><path d="M596 92C388 196 208 420 140 716C300 664 452 660 590 700C560 500 560 290 596 92Z"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#glow)"/>
+<g filter="url(#sh)"><path d="M596 92C388 196 208 420 140 716C300 664 452 660 590 700C560 500 560 290 596 92Z" fill="url(#main)"/></g>
+<g clip-path="url(#cm)">
+<path d="M596 92C440 260 360 470 350 720H100V92Z" fill="#fff" opacity=".13"/>
+<path d="M610 90C540 300 540 500 566 720H640V90Z" fill="#7d0846" opacity=".6" filter="url(#b)"/>
+</g>
+<g filter="url(#sh)"><path d="M650 236C812 352 902 520 916 716C820 676 728 672 632 704C668 552 674 392 650 236Z" fill="url(#jib)"/></g>
+<g filter="url(#sh)"><path d="M138 780C400 808 700 800 964 742C888 842 792 892 682 892H226C188 892 164 864 156 836Z" fill="url(#hull)"/></g>
+</svg>

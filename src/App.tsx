@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 
 import { type Line, content } from './content'
 import './index.css'
+import { asset } from './lib/asset'
 import {
   EMAIL_URL,
   NAV_SECTIONS,
@@ -83,8 +84,8 @@ function Film({ name, small, className = '' }: { name: string; small?: boolean; 
   return (
     <figure className={`film ${className}`.trim()} data-film={name} data-small={phoneName} aria-hidden='true'>
       <picture className='view'>
-        {phoneName && <source media='(max-width: 700px)' srcSet={`/img/film/${phoneName}.webp`} />}
-        <img src={`/img/film/${name}.webp`} alt='' loading='lazy' decoding='async' />
+        {phoneName && <source media='(max-width: 700px)' srcSet={asset(`/img/film/${phoneName}.webp`)} />}
+        <img src={asset(`/img/film/${name}.webp`)} alt='' loading='lazy' decoding='async' />
       </picture>
     </figure>
   )
@@ -120,7 +121,7 @@ function TopBar({ active }: { active: string | null }) {
   return (
     <header className='bar' onClickCapture={closeOnLink}>
       <a className='logo' href='#top' aria-label={bar.home}>
-        <img src='/img/yacht/logo.webp' alt='' width={66} height={66} />
+        <img src={asset('/img/yacht/logo.webp')} alt='' width={66} height={66} />
       </a>
       <button
         ref={menu}
@@ -153,9 +154,9 @@ function Sea() {
     <div className='sea' aria-hidden='true'>
       {[1, 2, 3, 4, 5, 6, 7, 8].map((tile, i) => (
         <picture key={tile} style={{ '--i': i } as React.CSSProperties}>
-          <source media='(max-width: 700px)' srcSet={`/img/map/phone-${tile}.webp`} />
+          <source media='(max-width: 700px)' srcSet={asset(`/img/map/phone-${tile}.webp`)} />
           <img
-            src={`/img/map/${tile <= WIDE_TILES ? 'wide' : 'phone'}-${tile}.webp`}
+            src={asset(`/img/map/${tile <= WIDE_TILES ? 'wide' : 'phone'}-${tile}.webp`)}
             alt=''
             loading={i ? 'lazy' : undefined}
             fetchPriority={i ? undefined : 'high'}
@@ -173,8 +174,8 @@ function Fleet() {
   return (
     <div className='fleet' aria-hidden='true' ref={fleet}>
       <canvas />
-      <img className='shade' src='/img/yacht/shadow.webp' alt='' />
-      <img className='boat' src='/img/yacht/yacht.webp' alt='' />
+      <img className='shade' src={asset('/img/yacht/shadow.webp')} alt='' />
+      <img className='boat' src={asset('/img/yacht/yacht.webp')} alt='' />
     </div>
   )
 }
@@ -205,7 +206,7 @@ function Contact() {
         <figure className='film owner'>
           <span className='view'>
             <img
-              src='/img/founder.webp'
+              src={asset('/img/founder.webp')}
               width={909}
               height={1136}
               alt={contact.founderPhoto}
@@ -213,7 +214,10 @@ function Contact() {
               decoding='async'
             />
           </span>
-          <figcaption>{contact.founder}</figcaption>
+          <figcaption>
+            {contact.founder}
+            <span>{contact.founderRole}</span>
+          </figcaption>
         </figure>
         <div className='talk'>
           <h2>{contact.title}</h2>
@@ -233,11 +237,11 @@ function Contact() {
         </div>
         <div className='codes'>
           <a href={WHATSAPP_URL}>
-            <img src='/img/yacht/qr-whatsapp.png' alt='' width={170} height={170} loading='lazy' />
+            <img src={asset('/img/yacht/qr-whatsapp.png')} alt='' width={170} height={170} loading='lazy' />
             {contact.openWhatsapp}
           </a>
           <a href={contacts.line}>
-            <img src='/img/yacht/qr-line.png' alt='' width={170} height={170} loading='lazy' />
+            <img src={asset('/img/yacht/qr-line.png')} alt='' width={170} height={170} loading='lazy' />
             {contact.openLine}
           </a>
         </div>

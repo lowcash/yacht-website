@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 import { gotoHome, yacht } from './helpers'
 
 test('the yacht sails down with the scroll and comes back, always bow first', async ({ page }) => {
+  // 360 frames of software-drawn water are slow when the whole suite runs at once
+  test.setTimeout(90_000)
   await gotoHome(page)
   const start = await page.evaluate(yacht)
   const log = await page.evaluate(async (source) => {
