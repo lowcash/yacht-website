@@ -6,14 +6,8 @@
       "path": "/"
     }
   ],
-  "widths": [
-    1280,
-    390
-  ],
-  "schemes": [
-    "dark",
-    "light"
-  ],
+  "widths": [1280, 390],
+  "schemes": ["dark", "light"],
   "ready": "/",
   "exempt": [
     {
