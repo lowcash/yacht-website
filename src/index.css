@@ -85,11 +85,6 @@ blockquote {
   line-height: 1.12;
   letter-spacing: 0.005em;
 }
-h1 span,
-h2 span,
-blockquote span {
-  display: block;
-}
 em {
   font-style: normal;
 }
@@ -300,6 +295,7 @@ main {
   justify-content: center;
   align-items: flex-start;
   gap: calc(1.9 * var(--u));
+  gap: clamp(8px, round(calc(1.9 * var(--u)), 8px), 32px);
   padding: var(--sec) var(--gutter);
   text-shadow:
     0 1px 2px rgb(4 34 54 / 0.4),
@@ -325,6 +321,7 @@ main {
 #hero {
   height: calc(56 * var(--u));
   gap: calc(2.6 * var(--u));
+  gap: clamp(8px, round(calc(2.6 * var(--u)), 8px), 32px);
 }
 #marine,
 #customs,
@@ -369,6 +366,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: calc(3 * var(--u));
+  gap: clamp(8px, round(calc(3 * var(--u)), 8px), 32px);
 }
 .start .lead {
   flex: none;
@@ -392,6 +390,7 @@ h2 {
 }
 #why {
   gap: calc(1.7 * var(--u));
+  gap: clamp(8px, round(calc(1.7 * var(--u)), 8px), 32px);
 }
 #why p {
   max-width: 27em;
@@ -676,7 +675,7 @@ a,
     padding: 0.3em 0;
   }
   #why {
-    gap: calc(1.2 * var(--u));
+    gap: clamp(8px, round(calc(1.2 * var(--u)), 8px), 32px);
   }
   .codes {
     gap: 12px;
@@ -853,6 +852,7 @@ a,
   }
   .scene {
     gap: calc(4.4 * var(--u));
+    gap: clamp(8px, round(calc(4.4 * var(--u)), 8px), 32px);
     justify-content: flex-end;
   }
   #hero {
@@ -882,7 +882,7 @@ a,
   #why {
     height: calc(240 * var(--u));
     justify-content: flex-start;
-    gap: calc(4 * var(--u));
+    gap: clamp(8px, round(calc(4 * var(--u)), 8px), 32px);
   }
   #why::before {
     inset: calc(20 * var(--u)) 0 calc(85 * var(--u));
@@ -912,12 +912,17 @@ a,
   blockquote em {
     display: block;
   }
+  /* the em is its own block there: the line break after it would add an empty line */
+  h1 span:has(em) + br,
+  blockquote span:has(em) + br {
+    display: none;
+  }
   h2 {
     font-size: calc(8.4 * var(--u));
   }
   .scene > .start {
     display: grid;
-    gap: 18px;
+    gap: 16px;
     width: 100%;
   }
   .start .lead {

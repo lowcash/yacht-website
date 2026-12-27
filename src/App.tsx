@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 
 import { type Line, content } from './content'
 import './index.css'
@@ -34,16 +34,23 @@ function Words({ text }: { text: string }) {
 /** Headline lines; the second part of a line drops to its own line on phones. */
 function Lines({ lines }: { lines: Line[] }) {
   return lines.map((line, i) => (
-    <span key={i}>
-      {typeof line === 'string' ? (
-        line
-      ) : (
+    <Fragment key={i}>
+      <span>
+        {typeof line === 'string' ? (
+          line
+        ) : (
+          <>
+            {line[0]} <em>{line[1]}</em>
+          </>
+        )}
+      </span>
+      {i < lines.length - 1 && (
         <>
-          {line[0]} <em>{line[1]}</em>
+          {' '}
+          <br />
         </>
       )}
-      {i < lines.length - 1 && ' '}
-    </span>
+    </Fragment>
   ))
 }
 
