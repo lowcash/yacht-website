@@ -124,4 +124,13 @@ Customs, visas and marine keep their films (the owner likes the first three). Ch
 
 ## Revision 2026-12-29 (order)
 
-Owner feedback. `motto` now shows the sailing-deck film of Pexels 16067627 (was in `contact`); `contact` shows the headland of Pexels 18303209 (was in `visas`); the winch film is no longer used. `visas` is PROVISIONAL: Pexels 11864823, https://www.pexels.com/video/11864823/ (wooden boat on open sea), Pexels License, until the owner approves a better clip. Re-encoded to yuv420p.
+Owner feedback. `motto` now shows the sailing-deck film of Pexels 16067627 (was in `contact`); `contact` shows the headland of Pexels 18303209 (was in `visas`); the winch film is no longer used.
+
+## Revision 2026-12-29 (owner clips for concierge and visas)
+
+| File                       | Source                                                                                          | Cut and changes                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `concierge`, `concierge-s` | owner download `14869167_1920_1080_30fps.mp4` (Pexels id 14869167, free licence per the owner) | from 3 s, 11 s loop with 1 s seam, cropped to 960x720 and 800x426, lifted shadows |
+| `visas`, `visas-s`         | owner download `7710497-hd_2048_1080_25fps.mp4` (Pexels id 7710497, free licence per the owner) | from 7 s, 10 s loop, cropped to 1320x900 and 800x480                   |
+
+People in the concierge clip are seen mostly from behind; no model release is known.
