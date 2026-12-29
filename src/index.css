@@ -568,8 +568,8 @@ blockquote em {
   height: calc(24 * var(--u));
 }
 #motto .film {
-  width: calc(45 * var(--u));
-  height: calc(26 * var(--u));
+  width: calc(37 * var(--u));
+  height: calc(23 * var(--u));
 }
 
 /* ---------- contact: the chart ends; one last wide film, the founder, and how to reach her ---------- */
@@ -786,7 +786,7 @@ a,
     left: 0;
     top: 0;
     width: calc(30 * var(--u));
-    height: calc(18 * var(--u));
+    height: calc(21 * var(--u));
   }
 }
 /* a phone held sideways, a small window */

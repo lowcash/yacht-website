@@ -134,3 +134,5 @@ Owner feedback. `motto` now shows the sailing-deck film of Pexels 16067627 (was 
 | `visas`, `visas-s`         | owner download `7710497-hd_2048_1080_25fps.mp4` (Pexels id 7710497, free licence per the owner) | from 7 s, 10 s loop, cropped to 1320x900 and 800x480                   |
 
 People in the concierge clip are seen mostly from behind; no model release is known.
+
+`concierge`, `concierge-s` replaced again on 2026-12-29: owner download `6645771-hd_1920_1080_30fps.mp4` (Pexels id 6645771), 0-9 s (a dog appears later), brightened, hands only, no faces.
