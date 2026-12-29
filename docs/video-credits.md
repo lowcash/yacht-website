@@ -121,3 +121,7 @@ Owner feedback: the first three section films are good, the later drone shots re
 | `contact`, `contact-s`     | farewell     | Pexels 16067627, https://www.pexels.com/video/16067627/ (deck of a sailing yacht under way)         | Pexels License | 2-11 s, 8 s loop, cropped to 1600x740 and 810x540; a far small figure, no face |
 
 Customs, visas and marine keep their films (the owner likes the first three). Checked and not used: passport clips (7010560, 7010563: national passports held to a studio backdrop), winch close-ups 6017925 and 6017929 (dark or grey), 4927979 and 4935865 (overcast, a second winch film), fruit on a boat 6003699-6003704 (dull light, a face in 6003699), and clips with recognisable faces (9750742, 36844706).
+
+## Revision 2026-12-29 (order)
+
+Owner feedback. `motto` now shows the sailing-deck film of Pexels 16067627 (was in `contact`); `contact` shows the headland of Pexels 18303209 (was in `visas`); the winch film is no longer used. `visas` is PROVISIONAL: Pexels 11864823, https://www.pexels.com/video/11864823/ (wooden boat on open sea), Pexels License, until the owner approves a better clip. Re-encoded to yuv420p.
