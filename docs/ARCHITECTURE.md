@@ -31,7 +31,8 @@ Edit `src/content.ts`. The page, `index.html` (title, description, sharing data,
 ## Key rules
 
 - **Unit**: `--u` is 1% of the page width. The map, the words and the course all use it, so they stay in place relative to each other at any width. Phones (up to 700 px) have their own map, course and section heights.
-- **Layers**: map and films 0, yacht 2, words 3, bar 20. The yacht passes over films and the button plate and never over a word; no ancestor of a film or of the main button may create a stacking context.
+- **Layers**: map and films 0, yacht 2, words 3, bar 20. The yacht has her own lane and never passes over a film, a word or a button; no ancestor of a film or of the main button may create a stacking context.
+- **Blocks and lanes**: every film and text block lies on the open water beside its landmark on the map (pontoon, rocks, jetty, islands), never on it, and the yacht's lane runs between the two. Block places are in `index.css`, the lane in `chart.ts`; move them together. `tests/e2e/lane.spec.ts` holds both rules at six window sizes.
 - **Map pictures**: replacing tiles means new water masks (`public/img/map/*-water.png`) and a new course in `chart.ts`.
 - **Reduced motion or no script**: nothing follows the scroll, no film plays, the yacht lies at the start and at anchor. Films also stay still with the browser's data saver.
 - **Films**: names are files in `public/video/` with a still of the same name in `public/img/film/`; `-s` is the phone version. Sources and licences are in `docs/video-credits.md`.

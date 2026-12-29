@@ -13,7 +13,7 @@ export interface Surroundings {
   water: (x: number, y: number) => number
   /** everything laid on the map */
   busy: Area[]
-  /** what she must not sweep over: the prints */
+  /** what she must not sweep over: the prints and the words */
   solid: Area[]
 }
 
@@ -94,14 +94,18 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     return left < right ? 1 : -1
   }
 
-  /** Room to turn on the spot: nothing but open sea under the circle her hull sweeps. */
+  /** Room to turn on the spot: open sea under the circle her hull sweeps, and no print or word in the square round it. */
   const clear = () => {
-    const half = 0.5 * l * sizeAt(chart, y)
+    const hull = l * sizeAt(chart, y)
+    const half = 0.5 * hull
+    // to the corners of her picture and a little water round them
+    const wide = 0.6 * hull
+    if (around.solid.some((r) => x + wide > r[0] && x - wide < r[2] && y + wide > r[1] && y - wide < r[3])) return false
     for (let i = 0; i < 24; i++)
       for (const r of [0.4, 0.7, 1]) {
         const px = x + Math.cos((i * Math.PI) / 12) * r * half
         const py = y + Math.sin((i * Math.PI) / 12) * r * half
-        if (around.water(px, py) < 0.5 || inside(around.solid, px, py)) return false
+        if (around.water(px, py) < 0.5) return false
       }
     return true
   }
@@ -132,6 +136,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     if (astern > 0.07 && (way || early)) {
       dir = -dir
       astern = 0
+      // she was going stern first: that speed must not throw her forward, back into the narrow place
+      if (backing) v = 0
       backing = false
       if (!turn) {
         side = way
@@ -167,7 +173,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       const ds = Math.min(left, v * dt, left * (1 - Math.exp((-dt * (1 + far)) / 0.14)))
       if (left < 0.01) v = 0
       if (ds > 0) {
-        const k = 3 / Math.max(l, v * 0.3)
+        const k = 3 / Math.max(l, v * 0.2)
         const off = x - here.x // off the course, and its change per unit sailed
         const m = backing ? 0 : lean * -dir
         const b = m + k * off

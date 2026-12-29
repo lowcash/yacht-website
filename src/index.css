@@ -325,51 +325,76 @@ main {
   gap: calc(2.6 * var(--u));
   gap: clamp(8px, round(calc(2.6 * var(--u)), 8px), 32px);
 }
-/* one wide size for the motto and the contact print */
-:root {
-  --wide: calc(40 * var(--u));
-}
-/* the four services: the print above its title, in the title's column (--col), same left edge, width and gap.
-   The sides stay as they were: customs and visas on the left, marine and concierge on the right. */
+/* The four services. Each block lies on the open water beside its landmark on the map, never on the landmark:
+   marine left of the pontoon, customs left of the rocks, visas either side of the channel, concierge left of the jetty.
+   Between the block and the landmark is the yacht's lane (chart.ts); moving one means moving the other. */
 .service {
-  --col: calc(25 * var(--u));
-  min-height: calc(50 * var(--u));
-  justify-content: center;
-  gap: 24px;
+  height: calc(50 * var(--u));
 }
 #marine,
+#customs,
+#visas {
+  display: grid;
+  grid-template-rows: 1fr auto auto 1fr;
+  justify-content: start;
+  align-items: start;
+  row-gap: 0;
+  padding-block: 0;
+}
+.service .film {
+  flex: none;
+  width: 100%;
+  height: var(--tall);
+  grid-row: 1 / -1;
+  align-self: center;
+}
+.service h2 {
+  grid-row: 2;
+}
+.service .list {
+  grid-row: 3;
+  width: 100%;
+  margin-top: clamp(8px, round(calc(1.9 * var(--u)), 8px), 32px);
+}
+#marine {
+  --tall: calc(30 * var(--u));
+  grid-template-columns: calc(22 * var(--u)) calc(21 * var(--u));
+  column-gap: calc(3 * var(--u));
+}
+#customs {
+  --tall: calc(28 * var(--u));
+  grid-template-columns: calc(26 * var(--u)) calc(27 * var(--u));
+  column-gap: calc(3 * var(--u));
+}
+#customs .film {
+  grid-column: 2;
+}
+#customs h2,
+#customs .list {
+  grid-column: 1;
+}
+#visas {
+  --tall: calc(26 * var(--u));
+  /* a little lower: she needs the water above it to cross from the rocks to this channel */
+  padding-top: calc(4 * var(--u));
+  grid-template-columns: calc(38 * var(--u)) calc(27 * var(--u));
+  column-gap: calc(24 * var(--u));
+}
 #concierge {
-  align-items: flex-end;
+  --tall: calc(21 * var(--u));
+  height: calc(54 * var(--u));
 }
-.service > .film,
-.service > h2,
-.service > .list {
-  width: var(--col);
-  max-width: 100%;
-  margin-left: 0;
+#concierge .film {
+  width: calc(34 * var(--u));
+  align-self: flex-start;
 }
-.service > .film {
-  box-sizing: border-box;
-  height: auto;
-  aspect-ratio: 4 / 3;
-}
-.service .list {
-  width: var(--col);
-}
-/* legibility over the bright map without a box: a tight layered navy halo only, the map details stay visible */
-.service h2,
-.service .list,
-#motto h2 {
-  text-shadow:
-    0 0 2px rgb(4 34 54 / 0.85),
-    0 0 6px rgb(4 34 54 / 0.6),
-    0 1px 12px rgb(4 34 54 / 0.45);
-}
-.service .list {
-  font-weight: 500;
+#concierge .list {
+  width: calc(27 * var(--u));
+  margin-top: 0;
 }
 #motto {
   height: calc(46 * var(--u));
+  padding-top: calc(10 * var(--u));
 }
 #why {
   height: calc(50 * var(--u));
@@ -579,19 +604,11 @@ blockquote em {
   padding: var(--sec) var(--gutter);
 }
 .contact .reel {
-  width: var(--wide);
-  max-width: 100%;
-  box-sizing: border-box;
-  height: auto;
-  aspect-ratio: 16 / 9;
+  height: calc(38 * var(--u));
 }
-/* the wide prints: the motto and the contact share one size, each on its text's left edge */
 #motto .film {
-  width: var(--wide);
-  max-width: 100%;
-  box-sizing: border-box;
-  height: auto;
-  aspect-ratio: 16 / 9;
+  width: calc(42 * var(--u));
+  height: calc(25 * var(--u));
 }
 .ways {
   display: grid;
@@ -735,8 +752,35 @@ a,
     font-size: 14px;
     width: calc(38 * var(--u));
   }
-  .start .btn {
-    min-width: 256px;
+  #marine {
+    grid-template-columns: calc(19 * var(--u)) calc(24 * var(--u));
+  }
+  #concierge {
+    --tall: calc(18 * var(--u));
+  }
+  #concierge .film,
+  #concierge .list {
+    width: calc(35 * var(--u));
+  }
+  #visas {
+    padding-top: calc(8 * var(--u));
+  }
+  .service .list li {
+    padding: 0.6em 0;
+  }
+  .service .list li:last-child {
+    padding-bottom: 0;
+  }
+  /* the button under the lead: beside it, it would reach into her first berth */
+  #hero {
+    padding-top: calc(11 * var(--u));
+  }
+  .start {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .start .lead {
+    width: auto;
   }
   h2 {
     font-size: calc(3.3 * var(--u));
@@ -745,7 +789,7 @@ a,
 @media (min-width: 700.02px) and (max-width: 900px) {
   #why p,
   #why .list {
-    width: calc(47 * var(--u));
+    width: calc(40 * var(--u));
     max-width: none;
     line-height: 1.35;
   }
@@ -800,17 +844,6 @@ a,
     --len: 27vw;
     --gutter: 5.4vw;
     --sec: calc(8 * var(--u));
-  }
-  /* phone portrait: every print takes the full width of its column, at the same ratio */
-  .service {
-    --col: 100%;
-  }
-  .service > .film {
-    width: 100%;
-  }
-  #marine,
-  #concierge {
-    align-items: flex-start;
   }
   body {
     font-size: 16px;
@@ -954,20 +987,58 @@ a,
   #hero + .scene {
     margin-top: calc(calc(185 * var(--u)) - min(calc(185 * var(--u)), 100svh));
   }
+  /* the prints and the words keep to the left four fifths: the channel on the right stays the yacht's.
+     Heights place each block on the water between two landmarks: pontoon, rocks, reef, beach, islands. */
+  .service,
+  #motto {
+    --print: calc(74 * var(--u));
+  }
   #marine,
   #customs,
-  #visas,
-  #concierge {
-    min-height: calc(120 * var(--u));
+  #visas {
+    display: flex;
+    justify-content: flex-end;
+    gap: clamp(8px, round(calc(4.4 * var(--u)), 8px), 32px);
+    padding-block: var(--sec);
+  }
+  .service .list,
+  #concierge .list {
+    width: calc(70 * var(--u));
+    margin-top: 0;
+  }
+  .service .film,
+  #concierge .film,
+  #motto .film {
+    flex: none;
+    align-self: flex-start;
+    width: var(--print);
+  }
+  #marine {
+    --tall: calc(32 * var(--u));
+    height: calc(165 * var(--u));
+  }
+  #customs {
+    --tall: calc(36 * var(--u));
+    height: calc(164 * var(--u));
   }
   #visas {
-    padding-left: var(--gutter);
+    --tall: calc(38 * var(--u));
+    height: calc(134 * var(--u));
+  }
+  #concierge {
+    --tall: calc(43 * var(--u));
+    height: calc(231 * var(--u));
   }
   #motto {
-    height: calc(115 * var(--u));
+    height: calc(90 * var(--u));
+    padding-top: var(--sec);
+  }
+  #motto .film {
+    height: calc(45 * var(--u));
   }
   #why {
-    height: calc(240 * var(--u));
+    height: calc(246 * var(--u));
+    padding-top: calc(16 * var(--u));
     justify-content: flex-start;
     gap: clamp(8px, round(calc(4 * var(--u)), 8px), 32px);
   }
@@ -984,13 +1055,11 @@ a,
   h1 {
     font-size: calc(13 * var(--u));
   }
-  h1 em,
-  blockquote em {
+  h1 em {
     display: block;
   }
   /* the em is its own block there: the line break after it would add an empty line */
-  h1 span:has(em) + br,
-  blockquote span:has(em) + br {
+  h1 span:has(em) + br {
     display: none;
   }
   h2 {
@@ -1027,15 +1096,15 @@ a,
   .list li {
     padding: 0.62em 0;
   }
+  /* two lines, as wide as the print above them */
   blockquote {
-    font-size: calc(8.4 * var(--u));
+    font-size: calc(7.3 * var(--u));
   }
   .contact {
     margin-top: calc(47 * var(--u));
   }
-  #motto .film,
   .contact .reel {
-    width: 100%;
+    height: calc(60 * var(--u));
   }
   .ways {
     grid-template-columns: 1fr;
@@ -1087,19 +1156,19 @@ a,
 
 /* until the script takes the helm, and without it: the yacht lies at her first berth on the map */
 .boat {
-  transform: translate3d(59.5vw, 33vw, 0) translate(-50%, -50%) rotate(44.8deg);
+  transform: translate3d(62vw, 33vw, 0) translate(-50%, -50%) rotate(17.1deg);
 }
 .shade {
-  transform: translate3d(calc(59.5vw - 0.075 * var(--len)), calc(33vw + 0.05 * var(--len)), 0) translate(-50%, -50%)
-    rotate(44.8deg);
+  transform: translate3d(calc(62vw - 0.075 * var(--len)), calc(33vw + 0.05 * var(--len)), 0) translate(-50%, -50%)
+    rotate(17.1deg);
 }
 @media (max-width: 700px) {
   .boat {
-    transform: translate3d(87.5vw, 130vw, 0) translate(-50%, -50%) rotate(-3deg);
+    transform: translate3d(87.6vw, 130vw, 0) translate(-50%, -50%) rotate(-1.3deg);
   }
   .shade {
-    transform: translate3d(calc(87.5vw - 0.075 * var(--len)), calc(130vw + 0.05 * var(--len)), 0) translate(-50%, -50%)
-      rotate(-3deg);
+    transform: translate3d(calc(87.6vw - 0.075 * var(--len)), calc(130vw + 0.05 * var(--len)), 0) translate(-50%, -50%)
+      rotate(-1.3deg);
   }
 }
 /* a chapter that was just jumped to takes the focus, not a ring around the whole section */

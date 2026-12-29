@@ -172,7 +172,7 @@ export function startVoyage(fleet: HTMLElement) {
       (b.bottom + scrollY) / unit,
     ]
     around.busy = all('.scene > *').map(onMap)
-    around.solid = all('.film, .start .btn').map(onMap)
+    around.solid = all('.film, .start .btn, .start .lead, .scene > :not(.start, .cue)').map(onMap)
     // no light on the water where a print lies on it
     dry = all('.film, .start .btn').map((b) => [b.left, b.top + scrollY, b.width, b.height])
     cover = (document.getElementById('contact')?.offsetTop ?? max) + 10 * unit
