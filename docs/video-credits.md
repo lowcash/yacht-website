@@ -109,3 +109,15 @@ The map in `public/img/map/` (six wide tiles, eight phone tiles) is one composed
 | open sea               | @nikldn (Thailand, water only), https://unsplash.com/photos/aerial-photography-of-white-yacht-on-calm-waters-t-6GW8T6Jsc     | Unsplash License           |
 
 `public/img/yacht/yacht.webp` and `shadow.webp`: cut out of a photo by @vicecityyachtclub, https://unsplash.com/photos/white-yacht-on-dark-calm-water-oP5Kq7ivCog, Unsplash License (one person painted out). `public/img/founder.webp`: the owner's own photo. Wake and light on the water: own code (`src/voyage/water.ts`); the `*-water.png` masks are own work. Fonts: Anton and Poppins, SIL Open Font License 1.1, latin subsets.
+
+## Revision 2026-12-28 (close-ups for concierge, motto and contact)
+
+Owner feedback: the first three section films are good, the later drone shots repeat. `concierge`, `motto` and `contact` (and their `-s` phone versions and stills) are replaced; they supersede the rows of those three in the table of 2026-12-27. Pexels License (https://www.pexels.com/license/, read 2026-12-28): free to download and use, modification allowed, no attribution required; identifiable people may not appear in a bad light; no implied endorsement by people or brands shown. The page gives no model release, so only clips without a recognisable face were taken. No sound, H.264, 24 fps, 1 s cross-faded loop seam, light grade and denoise.
+
+| File                       | Section says | Source                                                                                              | Licence        | Cut and changes                                                                |
+| -------------------------- | ------------ | --------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------ |
+| `concierge`, `concierge-s` | concierge    | Pexels 28757054, https://www.pexels.com/video/28757054/ (brunch platter, hands pouring syrup)       | Pexels License | 23-36 s, 12 s loop, cropped to 960x720 and 800x426                             |
+| `motto`, `motto-s`         | motto        | Pexels 8515865, https://www.pexels.com/video/8515865/ (arm working a winch on a teak deck, no face) | Pexels License | 0-8.8 s, 7.8 s loop, 1280x720 and 800x480                                      |
+| `contact`, `contact-s`     | farewell     | Pexels 16067627, https://www.pexels.com/video/16067627/ (deck of a sailing yacht under way)         | Pexels License | 2-11 s, 8 s loop, cropped to 1600x740 and 810x540; a far small figure, no face |
+
+Customs, visas and marine keep their films (the owner likes the first three). Checked and not used: passport clips (7010560, 7010563: national passports held to a studio backdrop), winch close-ups 6017925 and 6017929 (dark or grey), 4927979 and 4935865 (overcast, a second winch film), fruit on a boat 6003699-6003704 (dull light, a face in 6003699), and clips with recognisable faces (9750742, 36844706).

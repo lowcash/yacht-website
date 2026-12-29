@@ -38,19 +38,28 @@ test('the yacht sails down with the scroll and comes back, always bow first', as
   await expect.poll(async () => Math.abs((await page.evaluate(yacht)).y - start.y)).toBeLessThan(2)
 })
 
-test('only the film in view plays', async ({ page }) => {
-  await gotoHome(page)
-  // the first film may already be loaded below the first window, but none plays there
-  const rolling = () =>
-    page.locator('video').evaluateAll((els) => (els as HTMLVideoElement[]).filter((v) => !v.paused).length)
-  expect(await rolling()).toBe(0)
-  for (const id of ['marine', 'customs', 'visas', 'concierge', 'motto', 'contact']) {
-    await page.evaluate((to) => document.querySelector(`#${to} .film`)?.scrollIntoView({ block: 'center' }), id)
-    const video = page.locator(`#${id} video`)
-    await expect(video).toHaveClass('on')
-    expect(await rolling()).toBe(1)
-  }
-})
+// A film must not wait for the yacht or for its print to be well in view: it rolls as soon as its first pixels are on the screen.
+for (const [width, height] of [
+  [1280, 800],
+  [390, 844],
+] as const) {
+  test(`each film plays as soon as it enters the screen at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await gotoHome(page)
+    for (const id of ['marine', 'customs', 'visas', 'concierge', 'motto', 'contact']) {
+      // only the first 40 px of the print are on the screen
+      await page.evaluate((to) => {
+        const top = document.querySelector(`#${to} .film`)!.getBoundingClientRect().top + scrollY
+        scrollTo({ top: top - innerHeight + 40, behavior: 'instant' })
+      }, id)
+      const video = page.locator(`#${id} video`)
+      await expect(video).toHaveClass('on')
+      await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false)
+    }
+    // and one that has left the screen stops
+    await expect.poll(() => page.locator('#marine video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
+  })
+}
 
 test('reduced motion: no film, no following yacht, she lies at the start and at anchor', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
