@@ -335,6 +335,9 @@ main {
   --col: calc(25 * var(--u));
   min-height: calc(50 * var(--u));
   justify-content: center;
+  gap: 24px;
+  /* the feathered scrim may reach past the phone's edges: clip it sideways so the page never scrolls sideways */
+  overflow-x: clip;
 }
 #marine,
 #concierge {
@@ -354,6 +357,24 @@ main {
 }
 .service .list {
   width: var(--col);
+}
+/* a soft navy scrim behind each service title and list: feathered, no box, the films and the yacht stay uncovered */
+.service > h2::before,
+.service > .list::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -14px -64px -48px;
+  border-radius: 28px;
+  pointer-events: none;
+  background: rgb(6 40 66 / 0.94);
+  filter: blur(8px);
+}
+.service > .list {
+  position: relative;
+}
+.service > h2 {
+  position: relative;
 }
 #motto {
   height: calc(46 * var(--u));
