@@ -218,7 +218,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       w = 0
     }
 
-    if (chart !== PHONE) fendOff(v * dt * 1.5)
+    // a phone has land only towards the end of its chart
+    if (chart !== PHONE || y > 950) fendOff(v * dt * 1.5)
 
     const stern = { x: x + Math.sin(a) * 0.2 * l, y: y - Math.cos(a) * 0.2 * l }
     const last = trail[trail.length - 1]
