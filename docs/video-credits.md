@@ -142,3 +142,9 @@ People in the concierge clip are seen mostly from behind; no model release is kn
 | File | Source | Licence | Cut and changes |
 | --- | --- | --- | --- |
 | `customs`, `customs-s` | Pexels 8426049, https://www.pexels.com/video/8426049/ (handshake over documents, no faces; link from the owner) | Pexels License | whole 8 s clip, 6.9 s loop with 1 s seam, contrast curve and saturation 1.25, cropped to 680x900 and 800x480. Replaces the marina from above (8302956). |
+
+## Revision 2026-12-30 (Thai entry stamp for visas)
+
+| File | Source | Licence | Changes |
+| --- | --- | --- | --- |
+| `visas`, `visas-s` | still photo, https://commons.wikimedia.org/wiki/File:Thailand_passport_entry_stamp_Chiang_Saen_1.jpg | CC0 | 8 s seamless slow push-in over the page, blurred page as surround. Replaces Pexels 7710497. |
