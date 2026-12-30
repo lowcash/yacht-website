@@ -35,7 +35,8 @@ test('the yacht sails down with the scroll and comes back, always bow first', as
   expect(log.moving).toBeGreaterThan(50)
   expect(log.astern).toBe(0)
   expect(log.furthest).toBeGreaterThan(300)
-  await expect.poll(async () => Math.abs((await page.evaluate(yacht)).y - start.y)).toBeLessThan(2)
+  // her time is capped per picture, so on a slow machine the way home takes longer
+  await expect.poll(async () => Math.abs((await page.evaluate(yacht)).y - start.y), { timeout: 30_000 }).toBeLessThan(2)
 })
 
 // A film must not wait for the yacht or for its print to be well in view: it rolls as soon as its first pixels are on the screen.

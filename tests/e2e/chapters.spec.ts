@@ -11,6 +11,8 @@ for (const [width, height] of [
   [390, 844],
 ] as const) {
   test(`scrolling down marks every chapter in order at ${width}x${height}`, async ({ page }) => {
+    // a slow machine draws few pictures a second, and every step waits for one
+    test.setTimeout(120_000)
     await page.setViewportSize({ width, height })
     await gotoHome(page)
     expect(await current(page)).toBe('')
@@ -20,8 +22,14 @@ for (const [width, height] of [
       if (now && seen.at(-1) !== now) seen.push(now)
       const bottom = await page.evaluate(() => innerHeight + scrollY >= document.documentElement.scrollHeight - 2)
       if (bottom) break
-      await page.evaluate(() => scrollBy(0, 100))
-      await page.waitForTimeout(40)
+      // the mark follows the scroll event, which comes with the next picture: wait for it, not for a fixed time
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) => {
+            scrollBy(0, 100)
+            requestAnimationFrame(() => requestAnimationFrame(() => done()))
+          }),
+      )
     }
     expect(seen).toEqual(SECTION_IDS.map((id) => `#${id}`))
   })

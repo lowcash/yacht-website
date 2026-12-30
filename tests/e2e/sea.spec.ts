@@ -4,7 +4,7 @@ import { gotoHome } from './helpers'
 
 // She sails on open sea only: at no scroll position may her hull lie on land (the chart's water mask) or on a print.
 test('the yacht keeps to open sea, all the way down and back', async ({ page }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(300_000)
   await gotoHome(page)
   const fouls = await page.evaluate(async () => {
     const boat = document.querySelector<HTMLElement>('.boat')!
@@ -48,10 +48,11 @@ test('the yacht keeps to open sea, all the way down and back', async ({ page }) 
     }
 
     const max = document.documentElement.scrollHeight - innerHeight
-    // down the whole page, then back up, resting now and then
+    // down the whole page, then back up, resting now and then. The steps are small: a slow machine gives her more time
+    // per scrolled pixel, so she follows the whole course closely, and a fast one must be held to the same
     for (const to of [max, 0]) {
       while (Math.abs(scrollY - to) > 1) {
-        scrollTo({ top: to > scrollY ? Math.min(to, scrollY + 40) : Math.max(to, scrollY - 40), behavior: 'instant' })
+        scrollTo({ top: to > scrollY ? Math.min(to, scrollY + 16) : Math.max(to, scrollY - 16), behavior: 'instant' })
         await new Promise(requestAnimationFrame)
         look()
       }
