@@ -44,6 +44,13 @@ const versioned: Plugin[] = [
 const siteContent: Plugin = {
   name: 'site-content',
   transformIndexHtml: { order: 'pre', handler: fillHead },
+  // the dev server has no built file: without this it answers the manifest link with index.html
+  configureServer(server) {
+    server.middlewares.use('/manifest.webmanifest', (_req, res) => {
+      res.setHeader('Content-Type', 'application/manifest+json')
+      res.end(stamp(JSON.stringify(buildManifest(), null, 2)))
+    })
+  },
   generateBundle() {
     this.emitFile({
       type: 'asset',
