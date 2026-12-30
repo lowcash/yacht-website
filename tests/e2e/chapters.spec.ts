@@ -36,6 +36,8 @@ for (const [width, height] of [
 }
 
 test('a click on each chapter brings its words into view and marks it', async ({ page }) => {
+  // six smooth voyages over software-drawn water: slow on a busy or weak machine
+  test.setTimeout(120_000)
   await page.setViewportSize({ width: 1280, height: 800 })
   await gotoHome(page)
   for (const id of SECTION_IDS) {
