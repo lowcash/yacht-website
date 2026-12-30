@@ -30,3 +30,11 @@ export const yacht = () => {
     heading: Math.atan2(m.b, m.a),
   }
 }
+
+/** A machine that draws few pictures a second, as the CI runner does: what only shows there must show here too. */
+export async function slowMachine(page: Page) {
+  await page.addInitScript(() => {
+    const frame = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (draw) => frame(() => setTimeout(() => frame(draw), 80))
+  })
+}

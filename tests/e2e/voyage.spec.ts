@@ -1,43 +1,49 @@
 import { expect, test } from '@playwright/test'
 
-import { gotoHome, yacht } from './helpers'
+import { gotoHome, slowMachine, yacht } from './helpers'
 
-test('the yacht sails down with the scroll and comes back, always bow first', async ({ page }) => {
-  // 360 frames of software-drawn water are slow when the whole suite runs at once
-  test.setTimeout(90_000)
-  await gotoHome(page)
-  const start = await page.evaluate(yacht)
-  const log = await page.evaluate(async (source) => {
-    const look = new Function(`return (${source})()`) as typeof yacht
-    const most = document.documentElement.scrollHeight - innerHeight
-    let last = look()
-    let moving = 0
-    let astern = 0
-    let furthest = 0
-    for (let i = 0; i <= 360; i++) {
-      const at = i <= 180 ? i / 180 : 2 - i / 180
-      scrollTo({ top: most * at, behavior: 'instant' })
-      await new Promise(requestAnimationFrame)
-      const now = look()
-      const dx = now.x - last.x
-      const dy = now.y - last.y
-      const far = Math.hypot(dx, dy)
-      // a longer jump is the yacht entering the window again from its edge
-      if (far > 0.05 && far < 12) {
-        moving++
-        if (-Math.sin(now.heading) * dx + Math.cos(now.heading) * dy < -0.05) astern++
+for (const slow of [false, true])
+  test(`the yacht sails down with the scroll and comes back, always bow first${slow ? ' on a slow machine' : ''}`, async ({
+    page,
+  }) => {
+    // 360 frames of software-drawn water are slow when the whole suite runs at once
+    test.setTimeout(150_000)
+    if (slow) await slowMachine(page)
+    await gotoHome(page)
+    const start = await page.evaluate(yacht)
+    const log = await page.evaluate(async (source) => {
+      const look = new Function(`return (${source})()`) as typeof yacht
+      const most = document.documentElement.scrollHeight - innerHeight
+      let last = look()
+      let moving = 0
+      let astern = 0
+      let furthest = 0
+      for (let i = 0; i <= 360; i++) {
+        const at = i <= 180 ? i / 180 : 2 - i / 180
+        scrollTo({ top: most * at, behavior: 'instant' })
+        await new Promise(requestAnimationFrame)
+        const now = look()
+        const dx = now.x - last.x
+        const dy = now.y - last.y
+        const far = Math.hypot(dx, dy)
+        // a longer jump is the yacht entering the window again from its edge
+        if (far > 0.05 && far < 12) {
+          moving++
+          if (-Math.sin(now.heading) * dx + Math.cos(now.heading) * dy < -0.05) astern++
+        }
+        furthest = Math.max(furthest, now.y)
+        last = now
       }
-      furthest = Math.max(furthest, now.y)
-      last = now
-    }
-    return { moving, astern, furthest }
-  }, yacht.toString())
-  expect(log.moving).toBeGreaterThan(50)
-  expect(log.astern).toBe(0)
-  expect(log.furthest).toBeGreaterThan(300)
-  // her time is capped per picture, so on a slow machine the way home takes longer
-  await expect.poll(async () => Math.abs((await page.evaluate(yacht)).y - start.y), { timeout: 30_000 }).toBeLessThan(2)
-})
+      return { moving, astern, furthest }
+    }, yacht.toString())
+    expect(log.moving).toBeGreaterThan(50)
+    expect(log.astern).toBe(0)
+    expect(log.furthest).toBeGreaterThan(300)
+    // her time is capped per picture, so on a slow machine the way home takes longer
+    await expect
+      .poll(async () => Math.abs((await page.evaluate(yacht)).y - start.y), { timeout: 30_000 })
+      .toBeLessThan(2)
+  })
 
 // A film must not wait for the yacht or for its print to be well in view: it rolls as soon as its first pixels are on the screen.
 for (const [width, height] of [

@@ -930,9 +930,9 @@ a,
     text-transform: uppercase;
   }
   .nav > a:not(.btn)::after {
+    /* the mark lies along the whole rule under the chapter */
     left: 0;
-    right: auto;
-    width: calc(14 * var(--u));
+    right: 0;
     bottom: -3px;
   }
   .nav .btn {
@@ -1019,8 +1019,11 @@ a,
     height: calc(165 * var(--u));
   }
   #customs {
-    --tall: calc(36 * var(--u));
+    /* as tall as the whole 16:9 handshake needs: nothing of the table is cut off */
+    /* as tall as the whole 16:9 handshake needs; less below, so its top stays clear of the rocks */
+    --tall: calc(40 * var(--u));
     height: calc(164 * var(--u));
+    padding-bottom: calc(4 * var(--u));
   }
   #visas {
     --tall: calc(38 * var(--u));
@@ -1157,19 +1160,19 @@ a,
 
 /* until the script takes the helm, and without it: the yacht lies at her first berth on the map */
 .boat {
-  transform: translate3d(62vw, 33vw, 0) translate(-50%, -50%) rotate(17.1deg);
+  transform: translate3d(62vw, min(33vw, 70lvh), 0) translate(-50%, -50%) rotate(17.1deg);
 }
 .shade {
-  transform: translate3d(calc(62vw - 0.075 * var(--len)), calc(33vw + 0.05 * var(--len)), 0) translate(-50%, -50%)
-    rotate(17.1deg);
+  transform: translate3d(calc(62vw - 0.075 * var(--len)), calc(min(33vw, 70lvh) + 0.05 * var(--len)), 0)
+    translate(-50%, -50%) rotate(17.1deg);
 }
 @media (max-width: 700px) {
   .boat {
-    transform: translate3d(87.6vw, 130vw, 0) translate(-50%, -50%) rotate(-1.3deg);
+    transform: translate3d(87.6vw, min(130vw, 70lvh), 0) translate(-50%, -50%) rotate(-1.3deg);
   }
   .shade {
-    transform: translate3d(calc(87.6vw - 0.075 * var(--len)), calc(130vw + 0.05 * var(--len)), 0) translate(-50%, -50%)
-      rotate(-1.3deg);
+    transform: translate3d(calc(87.6vw - 0.075 * var(--len)), calc(min(130vw, 70lvh) + 0.05 * var(--len)), 0)
+      translate(-50%, -50%) rotate(-1.3deg);
   }
 }
 /* a chapter that was just jumped to takes the focus, not a ring around the whole section */

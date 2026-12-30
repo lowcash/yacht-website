@@ -139,9 +139,9 @@ People in the concierge clip are seen mostly from behind; no model release is kn
 
 ## Revision 2026-12-30 (handshake for customs)
 
-| File                   | Source                                                                                                          | Licence        | Cut and changes                                                                                                                                                                                             |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `customs`, `customs-s` | Pexels 8426049, https://www.pexels.com/video/8426049/ (handshake over documents, no faces; link from the owner) | Pexels License | whole 8 s clip, 6.9 s loop with 1 s seam, contrast curve and saturation 1.25, cropped to 680x900; the phone version is zoomed out on a blurred surround, 800x480. Replaces the marina from above (8302956). |
+| File                   | Source                                                                                                          | Licence        | Cut and changes                                                                                                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `customs`, `customs-s` | Pexels 8426049, https://www.pexels.com/video/8426049/ (handshake over documents, no faces; link from the owner) | Pexels License | whole 8 s clip, 6.9 s loop with 1 s seam, contrast curve and saturation 1.25, cropped to 680x900; the phone version is the whole 16:9 frame, 960x540. Replaces the marina from above (8302956). |
 
 ## Revision 2026-12-30 (immigration desk for visas)
 
