@@ -374,11 +374,12 @@ main {
   grid-column: 1;
 }
 #visas {
-  --tall: calc(26 * var(--u));
+  --tall: calc(23 * var(--u));
   /* a little lower: she needs the water above it to cross from the rocks to this channel */
   padding-top: calc(4 * var(--u));
-  grid-template-columns: calc(38 * var(--u)) calc(27 * var(--u));
-  column-gap: calc(24 * var(--u));
+  /* the film is as large as its neighbours; the gap keeps the text and her channel where they were */
+  grid-template-columns: calc(32 * var(--u)) calc(27 * var(--u));
+  column-gap: calc(30 * var(--u));
 }
 #concierge {
   --tall: calc(21 * var(--u));

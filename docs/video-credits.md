@@ -147,4 +147,4 @@ People in the concierge clip are seen mostly from behind; no model release is kn
 
 | File | Source | Licence | Changes |
 | --- | --- | --- | --- |
-| `visas`, `visas-s` | Pexels 3747854, https://www.pexels.com/video/3747854/ | Pexels License | first 2.4 s, played forward and back, cropped to the sign and the desk (no other signage in frame). Replaces Pexels 7710497. |
+| `visas`, `visas-s` | Pexels 3747854, https://www.pexels.com/video/3747854/ | Pexels License | first 3.4 s at half speed, forward loop with a 1 s seam, cropped to the sign and the desk (no other signage in frame). Replaces Pexels 7710497. |
