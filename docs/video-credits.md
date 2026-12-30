@@ -128,10 +128,10 @@ Owner feedback. `motto` now shows the sailing-deck film of Pexels 16067627 (was 
 
 ## Revision 2026-12-29 (owner clips for concierge and visas)
 
-| File                       | Source                                                                                          | Cut and changes                                                        |
-| -------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `concierge`, `concierge-s` | owner download `14869167_1920_1080_30fps.mp4` (Pexels id 14869167, free licence per the owner) | from 3 s, 11 s loop with 1 s seam, cropped to 960x720 and 800x426, lifted shadows |
-| `visas`, `visas-s`         | owner download `7710497-hd_2048_1080_25fps.mp4` (Pexels id 7710497, free licence per the owner) | from 7 s, 10 s loop, cropped to 1320x900 and 800x480                   |
+| File                       | Source                                                                                          | Cut and changes                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `concierge`, `concierge-s` | owner download `14869167_1920_1080_30fps.mp4` (Pexels id 14869167, free licence per the owner)  | from 3 s, 11 s loop with 1 s seam, cropped to 960x720 and 800x426, lifted shadows |
+| `visas`, `visas-s`         | owner download `7710497-hd_2048_1080_25fps.mp4` (Pexels id 7710497, free licence per the owner) | from 7 s, 10 s loop, cropped to 1320x900 and 800x480                              |
 
 People in the concierge clip are seen mostly from behind; no model release is known.
 
@@ -139,12 +139,12 @@ People in the concierge clip are seen mostly from behind; no model release is kn
 
 ## Revision 2026-12-30 (handshake for customs)
 
-| File | Source | Licence | Cut and changes |
-| --- | --- | --- | --- |
+| File                   | Source                                                                                                          | Licence        | Cut and changes                                                                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `customs`, `customs-s` | Pexels 8426049, https://www.pexels.com/video/8426049/ (handshake over documents, no faces; link from the owner) | Pexels License | whole 8 s clip, 6.9 s loop with 1 s seam, contrast curve and saturation 1.25, cropped to 680x900 and 800x480. Replaces the marina from above (8302956). |
 
 ## Revision 2026-12-30 (immigration desk for visas)
 
-| File | Source | Licence | Changes |
-| --- | --- | --- | --- |
+| File               | Source                                                | Licence        | Changes                                                                                                                                         |
+| ------------------ | ----------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `visas`, `visas-s` | Pexels 3747854, https://www.pexels.com/video/3747854/ | Pexels License | first 3.4 s at half speed, forward loop with a 1 s seam, cropped to the sign and the desk (no other signage in frame). Replaces Pexels 7710497. |
