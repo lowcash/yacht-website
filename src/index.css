@@ -1268,6 +1268,62 @@ html:not(.sail) .fleet canvas,
 @media (max-width: 700px) {
   #hero {
     justify-content: center;
-    gap: 28px;
+    gap: 40px;
+  }
+}
+
+/* words and their film stand the same distance apart in every chapter, beside or below each other */
+@media (min-width: 700.02px) {
+  :root {
+    --near: clamp(16px, round(calc(2 * var(--u)), 8px), 48px);
+  }
+  #marine,
+  #customs,
+  #visas {
+    column-gap: var(--near);
+  }
+  #concierge,
+  #motto {
+    gap: var(--near);
+  }
+}
+
+/* a phone held sideways: the title, the sentence and the button all fit under the bar in the first window.
+   The hero keeps its height, so the chapters stay on their places on the map. */
+@media (orientation: landscape) and (max-height: 480px) {
+  #hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 3svh;
+    padding-top: calc(var(--top) + 5svh);
+  }
+  h1 {
+    font-size: min(7vw, 15svh);
+    line-height: 1.12;
+  }
+  #hero h1 em {
+    display: inline;
+  }
+  .scene > .start {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3svh;
+    contain: none;
+  }
+  #hero .start .lead {
+    flex: none;
+    width: auto;
+    max-width: 19em;
+    contain: none;
+    font-size: 16px;
+  }
+  #hero .start .btn {
+    min-height: 44px;
+  }
+  #hero > .cue {
+    left: 72%;
   }
 }

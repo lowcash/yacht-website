@@ -237,9 +237,27 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     return out
   }
 
+  /** At the top of the page she lies bow down the course, ready for the way ahead. Left bow up, she turns on the spot;
+     where her hull has no room for that (a phone), she is simply laid down anew: true, for the picture to fade in. */
+  const home = () => {
+    if (dir > 0 || turn || v >= 0.05) return false
+    if (!clear()) {
+      lay(y, 1)
+      return true
+    }
+    dir = 1
+    side = Math.sign(a) || 1
+    pivot = true
+    backing = false
+    w = astern = 0
+    turn = 1e-9
+    return false
+  }
+
   return {
     lay,
     steer,
+    home,
     track,
     get place() {
       return { x, y, a }

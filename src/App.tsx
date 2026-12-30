@@ -14,8 +14,8 @@ import {
 } from './lib/constants'
 import { startChapters } from './voyage/chapters'
 import { startFilms } from './voyage/films'
-import { fitRules } from './voyage/rules'
 import { phone } from './voyage/media'
+import { fitRules } from './voyage/rules'
 import { startVoyage } from './voyage/voyage'
 
 const { contacts, bar, hero, why, contact } = content

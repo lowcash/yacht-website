@@ -63,7 +63,7 @@ export const content = {
     title: ['Marine', 'service'] as Line[],
     items: [
       'Complete port clearance: arrival, departure, permits',
-      'Customs, immigration and\u00a0harbour department formalities',
+      'Customs, immigration and harbour\u00a0department formalities',
       'Technical support and shore services for captain and\u00a0crew',
     ],
   },
@@ -73,7 +73,7 @@ export const content = {
     title: ['Customs', 'consultancy &', 'coordination'] as Line[],
     items: [
       'Expert guidance on importing yacht spare parts and components',
-      'Coordination and problem-solving with customs authorities',
+      'Coordination and problem-solving with\u00a0customs authorities',
     ],
   },
 
@@ -105,7 +105,7 @@ export const content = {
 
   why: {
     title: ['We serve yachts', 'across Thailand'] as Line[],
-    text: 'Seamless yacht support at major marinas and\u00a0ports. With our local expertise and trusted network, you can focus on enjoying your voyage while we handle the\u00a0rest.',
+    text: 'Seamless yacht support at\u00a0major marinas and\u00a0ports. With our\u00a0local expertise and trusted network, you\u00a0can focus on enjoying your voyage while we handle the\u00a0rest.',
     reasons: [
       { title: 'Local Thai expertise', text: 'Smooth clearance and\u00a0direct authority liaison' },
       { title: 'End-to-end support', text: 'Marine paperwork, visas and VIP concierge' },

@@ -74,6 +74,9 @@ export function startVoyage(fleet: HTMLElement) {
     const view = height / unit
     last = now
     for (let i = 0; i < 4; i++) ship.steer(dt / 4, goal(scroll), time, top, view)
+    if (scroll < 8 && ship.home())
+      for (const el of [boat, shade])
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' })
     if (ship.resting && scroll === seen && now - drawn < 32) return // resting water needs no more than 30 pictures a second
     drawn = now
     seen = scroll
