@@ -1,4 +1,4 @@
-import { type Chart, along, bearing, clamp, sizeAt, spot } from './chart'
+import { type Chart, PHONE, along, bearing, clamp, sizeAt, spot } from './chart'
 import type { TrackPoint } from './water'
 
 /* She is a boat, not a slider: a place, a heading and a speed that is never negative. The scroll only says where she is
@@ -35,8 +35,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
   /** slope against the course, and how long she has been wanted astern */
   let lean = 0
   let astern = 0
-  /** turning on the spot, and going astern out of a place too narrow for any turn */
-  let pivot = false
+  /** a small circle, and going astern out of a place too narrow for any turn */
+  let loop = false
   let backing = false
   let trail: { x: number; y: number; t: number; e: number }[] = []
 
@@ -49,7 +49,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     dir = way
     side = 1
     w = v = turn = lean = astern = 0
-    pivot = backing = false
+    loop = backing = false
     trail = []
     for (let i = 60; i >= 0; i--) {
       const p = along(chart, here.s - way * (i * 0.08 + 0.2) * l)
@@ -94,7 +94,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     return left < right ? 1 : -1
   }
 
-  /** Room to turn on the spot: open sea under the circle her hull sweeps, and no print or word in the square round it. */
+  /** Room for a small circle: open sea under the circle her hull sweeps, and no print or word in the square round it. */
   const clear = () => {
     const hull = l * sizeAt(chart, y)
     const half = 0.5 * hull
@@ -130,9 +130,11 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     astern = ahead < -l * 0.5 ? astern + dt : 0
     const early = turn !== 0 && Math.abs(turn - a) > Math.PI * 0.65
     const wanted = astern > 0.07 && !turn
-    let way = wanted ? chooseSide() : 0
-    const onTheSpot = wanted && !way && clear()
-    if (onTheSpot) way = x > 50 ? 1 : -1
+    // a phone's channel is narrow: there she always circles towards the edge of the window, away from the words
+    const narrow = chart === PHONE
+    let way = wanted && !narrow ? chooseSide() : 0
+    const small = wanted && !way && (narrow || clear())
+    if (small) way = x > 50 ? -1 : 1
     if (astern > 0.07 && (way || early)) {
       dir = -dir
       astern = 0
@@ -141,7 +143,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       backing = false
       if (!turn) {
         side = way
-        pivot = onTheSpot
+        loop = small
         if (dir > 0 && Math.sign(a) !== side) a += side * 2 * Math.PI
         w = 0
       }
@@ -149,16 +151,16 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     } else if (wanted) backing = true
 
     if (turn) {
-      // coming about: helm over, a tight arc (or on the spot, on the thrusters), helm amidships
+      // coming about: helm over, a tight arc (a small circle where room is short), helm amidships
       const back = dir > 0 ? 0 : side * Math.PI
       turn = bearing(chart, y) + back || 1e-9
-      const most = pivot ? 5.5 : 5.4 * (1 + 0.7 * clamp(Math.abs(ahead) / view, 0, 1))
-      w += (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / (pivot ? 0.11 : 0.07)))
+      const most = loop ? 5.5 : 5.4 * (1 + 0.7 * clamp(Math.abs(ahead) / view, 0, 1))
+      w += (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / (loop ? 0.11 : 0.07)))
       a += w * dt
-      v += ((pivot ? 0 : Math.abs(w) * tightTurn * l) - v) * (1 - Math.exp(-dt / 0.09))
+      v += (Math.abs(w) * tightTurn * l * (loop && chart !== PHONE ? 0.08 : 1) - v) * (1 - Math.exp(-dt / 0.09))
       x -= Math.sin(a) * v * dt
       y += Math.cos(a) * v * dt
-      if (Math.abs(turn - a) < (pivot ? 0.05 : 0.16)) {
+      if (Math.abs(turn - a) < (loop ? 0.05 : 0.16)) {
         turn = 0
         lean = Math.tan(a - bearing(chart, y) - back)
       }
@@ -237,27 +239,9 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     return out
   }
 
-  /** At the top of the page she lies bow down the course, ready for the way ahead. Left bow up, she turns on the spot;
-     where her hull has no room for that (a phone), she is simply laid down anew: true, for the picture to fade in. */
-  const home = () => {
-    if (dir > 0 || turn || v >= 0.05) return false
-    if (!clear()) {
-      lay(y, 1)
-      return true
-    }
-    dir = 1
-    side = Math.sign(a) || 1
-    pivot = true
-    backing = false
-    w = astern = 0
-    turn = 1e-9
-    return false
-  }
-
   return {
     lay,
     steer,
-    home,
     track,
     get place() {
       return { x, y, a }

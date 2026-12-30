@@ -20,11 +20,24 @@ for (const [width, height] of [
   })
 }
 
-test('back at the top of the page the yacht turns bow down again', async ({ page }) => {
+test('back at the top the yacht stays bow up, and on the way down she comes about in a circle', async ({ page }) => {
   await gotoHome(page)
+  // heading 0 is down the page
+  const down = async () => Math.cos((await page.evaluate(yacht)).heading)
+  expect(await down()).toBeGreaterThan(0.9)
   await page.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: 'instant' }))
   await page.waitForTimeout(2500)
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
-  // heading 0 is down the page
-  await expect.poll(async () => Math.cos((await page.evaluate(yacht)).heading), { timeout: 20000 }).toBeGreaterThan(0.9)
+  await expect.poll(down, { timeout: 20000 }).toBeLessThan(-0.9)
+  await page.waitForTimeout(1500)
+  expect(await down()).toBeLessThan(-0.9)
+  const before = await page.evaluate(yacht)
+  await page.evaluate(() => scrollTo({ top: innerHeight, behavior: 'instant' }))
+  let aside = 0
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(50)
+    aside = Math.max(aside, Math.abs((await page.evaluate(yacht)).x - before.x))
+  }
+  expect(aside).toBeGreaterThan(3)
+  await expect.poll(down, { timeout: 20000 }).toBeGreaterThan(0.9)
 })
