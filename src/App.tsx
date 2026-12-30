@@ -277,7 +277,17 @@ function Contact() {
       </div>
       <footer className='legal'>
         <span>
-          ©&nbsp;<span suppressHydrationWarning>{new Date().getFullYear()}</span> {content.company.name}
+          ©&nbsp;
+          {/* the built page carries the year of the build, and hydration leaves that text: write today's year over it */}
+          <span
+            suppressHydrationWarning
+            ref={(el) => {
+              if (el) el.textContent = String(new Date().getFullYear())
+            }}
+          >
+            {new Date().getFullYear()}
+          </span>{' '}
+          {content.company.name}
         </span>
         <span>{content.company.location}</span>
       </footer>

@@ -1327,3 +1327,14 @@ html:not(.sail) .fleet canvas,
     left: 72%;
   }
 }
+
+/* customs: the words stand before their film, so their column is as wide as the text (rules.ts fits the list to it),
+   and the film stands the same distance away as in the other chapters */
+@media (min-width: 700.02px) {
+  #customs {
+    grid-template-columns: max-content calc(27 * var(--u));
+  }
+  #customs .list {
+    width: calc(26 * var(--u));
+  }
+}
