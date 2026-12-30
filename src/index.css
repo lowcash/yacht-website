@@ -434,6 +434,9 @@ h2 {
 }
 .start .btn {
   min-width: calc(22 * var(--u));
+  /* no wider than the words above or beside it */
+  gap: 12px;
+  padding: 0 16px;
 }
 .list {
   font-size: clamp(15px, calc(1.16 * var(--u)), 22px);
@@ -1206,5 +1209,19 @@ html:not(.sail) .fleet canvas,
   }
   .nav > a.btn {
     flex: 0 0 auto;
+  }
+}
+
+/* phones: the support words are as wide as the button under them */
+@media (max-width: 700px) {
+  .scene > .start {
+    display: grid;
+    grid-template-columns: max-content;
+    align-self: flex-start;
+  }
+  .start .lead {
+    width: auto;
+    max-width: none;
+    contain: inline-size;
   }
 }
