@@ -14,6 +14,7 @@ import {
 } from './lib/constants'
 import { startChapters } from './voyage/chapters'
 import { startFilms } from './voyage/films'
+import { fitRules } from './voyage/rules'
 import { phone } from './voyage/media'
 import { startVoyage } from './voyage/voyage'
 
@@ -288,6 +289,7 @@ export default function App() {
   const [active, setActive] = useState<string | null>(null)
 
   useEffect(() => startFilms(), [])
+  useEffect(() => fitRules(), [])
   // after the children's effects: the voyage has measured the page by now
   useEffect(() => startChapters(SECTION_IDS, setActive), [])
 

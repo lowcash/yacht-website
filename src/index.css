@@ -1255,3 +1255,19 @@ html:not(.sail) .fleet canvas,
     min-width: 0;
   }
 }
+
+/* wide pages: the words lead in these two chapters and their films follow, so the order keeps changing down the page */
+@media (min-width: 900.02px) {
+  #concierge .film,
+  #motto .film {
+    order: 1;
+  }
+}
+
+/* a phone: the title, the sentence and the button read as one block, not at two ends of the screen */
+@media (max-width: 700px) {
+  #hero {
+    justify-content: center;
+    gap: 28px;
+  }
+}
