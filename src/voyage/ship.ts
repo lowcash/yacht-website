@@ -30,13 +30,13 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
   let dir = 1
   /** +1 comes about to the left of the window, -1 to the right */
   let side = 1
+  /** the circle of this turn, in her tightest ones */
+  let wide = 1
   /** heading she is turning to, 0 when under way */
   let turn = 0
   /** slope against the course, and how long she has been wanted astern */
   let lean = 0
   let astern = 0
-  /** coming about in a circle with no open room for it */
-  let loop = false
   let trail: { x: number; y: number; t: number; e: number }[] = []
 
   /** Puts her on the course under way, with the water behind her already marked. */
@@ -48,7 +48,6 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     dir = way
     side = 1
     w = v = turn = lean = astern = 0
-    loop = false
     trail = []
     for (let i = 60; i >= 0; i--) {
       const p = along(chart, here.s - way * (i * 0.08 + 0.2) * l)
@@ -93,17 +92,55 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     return left < right ? 1 : -1
   }
 
-  /** Open sea where her hull sweeps on a circle here: false beside land, where she has to turn tight. */
-  const clear = () => {
-    const l2 = 0.5 * l * sizeAt(chart, y)
-    const cx = x + (x > 50 ? 1 : -1) * tightTurn * l
-    for (let i = 0; i < 24; i++)
-      for (const r of [0.4, 0.7, 1]) {
-        const px = cx + Math.cos((i * Math.PI) / 12) * r * l2
-        const py = y + Math.sin((i * Math.PI) / 12) * r * l2
-        if (px >= 0 && px <= 100 && around.water(px, py) < 0.5) return false
+  /** Whether her hull (her picture: 1.06 by 0.35 of her length unit), heading this way at this place, lies on land. */
+  const aground = (px: number, py: number, sin = -Math.sin(a), cos = Math.cos(a)) => {
+    const k = l * sizeAt(chart, py)
+    for (let i = -3; i <= 3; i++)
+      for (let j = -2; j <= 2; j++) {
+        const forth = (i / 6) * 1.1 * k
+        const across = (j / 4) * 0.38 * k
+        const qx = px + sin * forth + cos * across
+        const qy = py + cos * forth - sin * across
+        if (qx >= 0 && qx <= 100 && around.water(qx, qy) < 0.5) return true
       }
+    return false
+  }
+
+  /** The shore pushes her off sideways, towards the nearest open water, no further than the given step. */
+  const fendOff = (step: number) => {
+    if (!aground(x, y)) return
+    for (let d = 0.5; d <= 20; d += 0.5)
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, -dir],
+        [0, dir],
+      ])
+        if (!aground(x + dx * d, y + dy * d)) {
+          x += dx * Math.min(d, step)
+          y += dy * Math.min(d, step)
+          return
+        }
+  }
+
+  /** Open water under her whole hull all along a half circle of this radius to this side. */
+  const fits = (way: number, r: number) => {
+    const fx = -Math.sin(a)
+    const fy = Math.cos(a)
+    for (let i = 0; i <= 12; i++) {
+      const t = (i * Math.PI) / 12
+      const px = x + fx * r * Math.sin(t) - way * r * (1 - Math.cos(t))
+      const py = y + fy * r * Math.sin(t)
+      if (aground(px, py, fx * Math.cos(t) - way * Math.sin(t), fy * Math.cos(t))) return false
+    }
     return true
+  }
+
+  /** The widest circle that stays off the land, on the side asked for if it will do: how wide, and which way. */
+  const circle = (preferred: number) => {
+    for (const wide of [2.2, 1.7, 1.25, 0.85, 0.5])
+      for (const way of [preferred, -preferred]) if (fits(way, wide * tightTurn * l)) return { way, wide }
+    return { way: preferred, wide: 0.2 }
   }
 
   const steer = (dt: number, to: number, now: number, top: number, view: number) => {
@@ -131,12 +168,14 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     let way = wanted && chart !== PHONE ? chooseSide() : 0
     const small = wanted && !way
     if (small) way = x > 50 ? -1 : 1
+    const found = wanted ? circle(way) : null
+    if (found) way = found.way
     if (astern > 0.07 && (way || early)) {
       dir = -dir
       astern = 0
       if (!turn) {
         side = way
-        loop = small
+        wide = found?.wide ?? 1
         if (dir > 0 && Math.sign(a) !== side) a += side * 2 * Math.PI
         w = 0
       }
@@ -144,16 +183,16 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     }
 
     if (turn) {
-      // coming about: helm over, a tight arc (a small circle where room is short), helm amidships
+      // coming about: helm over, a tight arc as wide as the water allows, helm amidships
       const back = dir > 0 ? 0 : side * Math.PI
       turn = bearing(chart, y) + back || 1e-9
-      const most = loop ? 5.5 : 5.4 * (1 + 0.7 * clamp(Math.abs(ahead) / view, 0, 1))
-      w += (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / (loop ? 0.11 : 0.07)))
+      const most = 4.6 * (1 + 0.7 * clamp(Math.abs(ahead) / view, 0, 1))
+      w += (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / 0.08))
       a += w * dt
-      v += (Math.abs(w) * tightTurn * l * (loop && !clear() ? 0.08 : 1) - v) * (1 - Math.exp(-dt / 0.09))
+      v += (Math.abs(w) * tightTurn * l * wide - v) * (1 - Math.exp(-dt / 0.09))
       x -= Math.sin(a) * v * dt
       y += Math.cos(a) * v * dt
-      if (Math.abs(turn - a) < (loop ? 0.05 : 0.16)) {
+      if (Math.abs(turn - a) < 0.16) {
         turn = 0
         lean = Math.tan(a - bearing(chart, y) - back)
       }
@@ -178,6 +217,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       }
       w = 0
     }
+
+    if (chart !== PHONE) fendOff(v * dt * 1.5)
 
     const stern = { x: x + Math.sin(a) * 0.2 * l, y: y - Math.cos(a) * 0.2 * l }
     const last = trail[trail.length - 1]

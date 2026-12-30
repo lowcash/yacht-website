@@ -94,12 +94,14 @@ for (const [width, height] of SIZES) {
         })
         const unit = document.documentElement.clientWidth / 100
         const hits = new Map<string, string>()
+        let returning = 0
         const look = () => {
           const b = boat.getBoundingClientRect()
           if (b.bottom < 0 || b.top > innerHeight) return
-          // coming about (a small circle, the author's wish) her hull may clip the edge of a print for a moment
+          // coming about (a wide circle, the author's wish) and easing back to her course, she may cross a print or words
           const m = new DOMMatrix(getComputedStyle(boat).transform)
-          if (Math.abs(m.b) / Math.hypot(m.a, m.b) > 0.25) return
+          if (Math.abs(m.b) / Math.hypot(m.a, m.b) > 0.25) returning = 150
+          if (returning-- > 0) return
           for (const t of things)
             if (b.left < t.right && b.right > t.left && b.top + scrollY < t.bottom && b.bottom + scrollY > t.top) {
               const at = `${Math.round((b.left + b.width / 2) / unit)},${Math.round((b.top + scrollY + b.height / 2) / unit)}`

@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
+  // the water is drawn in software: more browsers at once heat the machine and fail on time limits
+  workers: 2,
   retries: 0,
   reporter: 'list',
   use: {
