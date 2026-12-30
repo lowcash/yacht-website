@@ -377,13 +377,19 @@ main {
   --tall: calc(23 * var(--u));
   /* a little lower: she needs the water above it to cross from the rocks to this channel */
   padding-top: calc(4 * var(--u));
-  /* the film is as large as its neighbours; the gap keeps the text and her channel where they were */
-  grid-template-columns: calc(32 * var(--u)) calc(27 * var(--u));
-  column-gap: calc(30 * var(--u));
+  /* the words stand beside their film, as in the other chapters; she passes to the right of them */
+  /* the words end a little short of where she comes about */
+  grid-template-columns: calc(32 * var(--u)) calc(24 * var(--u));
+  column-gap: calc(2.5 * var(--u));
 }
 #concierge {
   --tall: calc(21 * var(--u));
   height: calc(54 * var(--u));
+}
+@media (min-width: 700.02px) {
+  #visas .list {
+    width: 100%;
+  }
 }
 #concierge .film {
   width: calc(34 * var(--u));
@@ -1223,5 +1229,29 @@ html:not(.sail) .fleet canvas,
     width: auto;
     max-width: none;
     contain: inline-size;
+  }
+}
+
+/* wide pages: the button ends where the title's first line ends, at the T of "SUPPORT" */
+@media (min-width: 900.02px) {
+  #hero {
+    display: grid;
+    grid-template-columns: max-content;
+    justify-content: start;
+    align-content: center;
+  }
+  .scene > .start {
+    justify-content: space-between;
+    contain: inline-size;
+  }
+  /* the button keeps its own width; the words wrap in what is left of the title's line */
+  .start .lead {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .start .btn {
+    flex: none;
+    min-width: 0;
   }
 }
