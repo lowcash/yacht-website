@@ -136,3 +136,9 @@ Owner feedback. `motto` now shows the sailing-deck film of Pexels 16067627 (was 
 People in the concierge clip are seen mostly from behind; no model release is known.
 
 `concierge`, `concierge-s` replaced again on 2026-12-29: owner download `6645771-hd_1920_1080_30fps.mp4` (Pexels id 6645771), 0-9 s (a dog appears later), brightened, hands only, no faces.
+
+## Revision 2026-12-30 (handshake for customs)
+
+| File | Source | Licence | Cut and changes |
+| --- | --- | --- | --- |
+| `customs`, `customs-s` | Pexels 8426049, https://www.pexels.com/video/8426049/ (handshake over documents, no faces; link from the owner) | Pexels License | whole 8 s clip, 6.9 s loop with 1 s seam, contrast curve and saturation 1.25, cropped to 680x900 and 800x480. Replaces the marina from above (8302956). |
