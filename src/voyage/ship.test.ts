@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { PHONE, WIDE } from './chart'
+import { PHONE, WIDE, along, spot } from './chart'
 import { createShip } from './ship'
 
 /* The page runs ahead of her and back, in jumps and steps; on screen she may never jump, and never lie forgotten. */
@@ -31,38 +31,45 @@ describe.each([
       last = now
       late = Math.abs(now.y - to)
     }
-    expect(most).toBeLessThan(view * 1.6 * dt)
+    expect(most).toBeLessThan(view * 0.7 * dt)
     expect(late).toBeLessThan(chart.len)
   })
 })
 
-/* A reversal is a turn, not a spring: her speed and its change per frame stay within what a hull can do. */
+/* She may carry her way past either end of the course: the place and the distance sailed must stay each other's
+   reverse there, or she would creep while lying still. */
+it.each([
+  ['wide', WIDE],
+  ['phone', PHONE],
+])('the %s course reads the same both ways beyond its ends', (_, chart) => {
+  for (const y of [chart.start - 9, chart.end + 9]) expect(along(chart, spot(chart, y).s).y).toBeCloseTo(y, 6)
+})
+
+/* A reversal is a turn, not a spring: her speed, her rate of turn and their changes stay within what a hull can do. */
 describe.each([
-  ['wide', WIDE, 62.5],
-  ['phone', PHONE, 216],
-])('the yacht on the %s map, reversal', (_, chart, view) => {
+  ['wide', WIDE, 62.5, 0.3],
+  ['phone', PHONE, 216, 0.2],
+])('the yacht on the %s map, reversal', (_, chart, view, tight) => {
   it.each([
-    ['open sea', 1],
-    ['channel with land', 0.6],
-  ])('bounded speed and acceleration: %s', (__, water) => {
-    const ship = createShip(chart, { water: () => water, busy: [], solid: [] }, 0.3)
+    // the page turns round every few seconds; then again before she has come about
+    ['open sea', 1, 120, 60, 1.1],
+    ['channel with land', 0.6, 120, 60, 1.1],
+    ['no room', 0, 120, 60, 1.1],
+    ['restless page', 1, 27, 13, 1.5],
+    ['very restless page', 1, 10, 5, 1.5],
+  ])('bounded speed, turn and acceleration: %s', (__, water, scrolling, still, accel) => {
+    const ship = createShip(chart, { water: () => water, busy: [], solid: [] }, tight)
     const dt = 1 / 60
     let top = chart.end - view
     ship.lay(top + view / 2, 1)
-    // the page turns round again and again: she has to come about each time
-    const moves = [
-      ...Array(120).fill(-view / 60),
-      ...Array(60).fill(0),
-      ...Array(120).fill(view / 60),
-      ...Array(60).fill(0),
-      ...Array(120).fill(-view / 60),
-      ...Array(60).fill(0),
-      ...Array(120).fill(view / 60),
-    ]
+    const moves = [-1, 1, -1, 1, -1, 1].flatMap((way) => [
+      ...Array(scrolling).fill((way * view) / 60),
+      ...Array(still).fill(0),
+    ])
     let last = ship.place
-    let lastSpeed = 0
-    let topSpeed = 0
-    let topAccel = 0
+    /* speed and rate of turn of the frame before, when she was in sight */
+    let before: [number, number] | null = null
+    const most = { speed: 0, accel: 0, turn: 0, turnAccel: 0 }
     for (const move of moves) {
       top = Math.min(chart.end - view * 0.3, Math.max(0, top + move))
       const to = top + view / 2
@@ -71,16 +78,24 @@ describe.each([
       // her hull on screen: she is only re-entered from beyond the window's edge, out of sight
       const seen = (y: number) => y > top - chart.len / 2 && y < top + view + chart.len / 2
       const speed = Math.hypot(now.x - last.x, now.y - last.y) / dt
-      if (seen(now.y) && seen(last.y)) {
-        topSpeed = Math.max(topSpeed, speed)
-        topAccel = Math.max(topAccel, Math.abs(speed - lastSpeed) / dt)
+      const angle = now.a - last.a
+      const turn = (angle - Math.round(angle / (2 * Math.PI)) * 2 * Math.PI) / dt
+      const inSight = seen(now.y) && seen(last.y)
+      if (inSight) {
+        most.speed = Math.max(most.speed, speed)
+        most.turn = Math.max(most.turn, Math.abs(turn))
+        if (before) {
+          most.accel = Math.max(most.accel, Math.abs(speed - before[0]) / dt)
+          most.turnAccel = Math.max(most.turnAccel, Math.abs(turn - before[1]) / dt)
+        }
       }
-      lastSpeed = speed
+      before = inSight ? [speed, turn] : null
       last = now
     }
-    // the speed limit of the steering, and an acceleration no faster than she can bear
-    expect(topSpeed).toBeLessThan(view * 1.6)
-    expect(topAccel).toBeLessThan(view * 3.5)
+    expect(most.speed).toBeLessThan(view * 0.66)
+    expect(most.accel).toBeLessThan(view * accel)
+    expect(most.turn).toBeLessThan(2.7)
+    expect(most.turnAccel).toBeLessThan(13)
   })
 })
 
@@ -97,10 +112,19 @@ describe.each([
     const top = start
     const to = start + view / 2 + view * 0.3
     let furthest = 0
+    let last = ship.place.y
+    let speed = 0
+    let jolt = 0
     for (let i = 0; i < 900; i++) {
       for (let j = 0; j < 4; j++) ship.steer(dt / 4, to, 0, top, view)
       furthest = Math.max(furthest, ship.place.y - to)
+      const now = (ship.place.y - last) / dt
+      jolt = Math.max(jolt, Math.abs(now - speed) / dt)
+      speed = now
+      last = ship.place.y
     }
+    // no step when she sets off, nor when she gets there
+    expect(jolt).toBeLessThan(view * 1.05)
     expect(furthest).toBeLessThan(0.5)
     expect(Math.abs(ship.place.y - to)).toBeLessThan(chart.len * 0.2)
     expect(ship.resting).toBe(true)

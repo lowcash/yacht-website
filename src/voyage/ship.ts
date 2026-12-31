@@ -4,8 +4,16 @@ import type { TrackPoint } from './water'
 /* She is a boat, not a slider: a place, a heading and a speed that is never negative. The scroll only says where she is
    wanted. Wanted astern of her, she puts the helm over, comes about in a tight arc and sails back bow first. */
 
-/** the most her rate of turn may change, in radians per second squared */
-const TURN_ACCEL = 25
+/** the most her rate of turn may change, in radians per second squared, and the fastest she turns, in radians a second */
+const TURN_ACCEL = 12.5
+const TURN_MOST = 2.3
+/** her fastest, and the most she speeds up or brakes, in windows a second (squared) */
+const FAST = 0.65
+const ACCEL = 1
+
+/** The rate to close a distance with: in proportion to it near the end, so she arrives without a step, and further out
+    the most that can still be braked away. */
+const approach = (gap: number, k: number, brake: number) => Math.sqrt((brake / k) ** 2 + 2 * brake * gap) - brake / k
 
 /** left, top, right, bottom in map units */
 export type Area = [number, number, number, number]
@@ -26,6 +34,9 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
   let y = 0
   /** heading in radians, 0 = down the page */
   let a = 0
+  /** her heading as drawn: it follows `a`, and its rate of turn never jumps */
+  let head = 0
+  let swing = 0
   /** rate of turn, and speed */
   let w = 0
   let v = 0
@@ -48,6 +59,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     x = here.x
     y = at
     a = bearing(chart, at) + (way > 0 ? 0 : Math.PI)
+    head = a
+    swing = 0
     dir = way
     side = 1
     w = v = turn = lean = astern = 0
@@ -96,7 +109,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
   }
 
   /** Whether her hull (her picture: 1.06 by 0.35 of her length unit), heading this way at this place, lies on land. */
-  const aground = (px: number, py: number, sin = -Math.sin(a), cos = Math.cos(a)) => {
+  const aground = (px: number, py: number, sin = -Math.sin(head), cos = Math.cos(head)) => {
     const k = l * sizeAt(chart, py)
     for (let i = -3; i <= 3; i++)
       for (let j = -2; j <= 2; j++) {
@@ -119,7 +132,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
         [0, -dir],
         [0, dir],
       ])
-        if (!aground(x + dx * d, y + dy * d)) {
+        // off the map is not open water to make for
+        if (x + dx * d >= 0 && x + dx * d <= 100 && !aground(x + dx * d, y + dy * d)) {
           x += dx * Math.min(d, step)
           y += dy * Math.min(d, step)
           return
@@ -148,7 +162,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
 
   const steer = (dt: number, to: number, now: number, top: number, view: number) => {
     /* her fastest, however far the page has run ahead of her */
-    const fast = view * 1.2
+    const fast = view * FAST
     // left behind the window's edge: she re-enters from there, already on her way
     if (y > top + view + l * 1.25 && to < y) {
       lay(Math.max(to, top + view + l * 1.2), -1)
@@ -157,8 +171,11 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       lay(Math.min(to, top - l * 1.2), 1)
       v = fast
     }
-    // the most she may speed up or brake by, and the fastest she sails
-    const aMax = fast * 2
+    const aMax = view * ACCEL
+    /** her speed eases towards the wanted one, and never changes faster than aMax */
+    const throttle = (target: number) => {
+      v = Math.max(0, v + clamp((target - v) / 0.09, -aMax, aMax) * dt)
+    }
     const here = spot(chart, y)
     const ahead = (spot(chart, to).s - here.s) * dir
     const gap = Math.max(0, ahead)
@@ -166,7 +183,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     // small or passing corrections of the page are not worth a turn: she simply lies still
     astern = ahead < -l * 0.5 ? astern + dt : 0
     const early = turn !== 0 && Math.abs(turn - a) > Math.PI * 0.65
-    const wanted = astern > 0.07 && !turn
+    // helm over only once the way is off her: the circle she has room for is a circle from nearly standing still
+    const wanted = astern > 0.07 && !turn && v < view * 0.15
     // wanted astern she always comes about in a circle, wherever she is: where there is no open room for one (and on a
     // phone, whose channel is narrow) she circles towards the edge of the window, over a print or words if need be
     let way = wanted && chart !== PHONE ? chooseSide() : 0
@@ -174,14 +192,17 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     if (small) way = x > 50 ? -1 : 1
     const found = wanted ? circle(way) : null
     if (found) way = found.way
-    if (astern > 0.07 && (way || early)) {
+    if (way || (early && astern > 0.07)) {
       dir = -dir
       astern = 0
       if (!turn) {
         side = way
         wide = found?.wide ?? 1
-        if (dir > 0 && Math.sign(a) !== side) a += side * 2 * Math.PI
-        w = 0
+        if (dir > 0 && Math.sign(a) !== side) {
+          a += side * 2 * Math.PI
+          head += side * 2 * Math.PI
+        }
+        w = swing
       }
       turn = 1e-9
     }
@@ -190,19 +211,13 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       // coming about: helm over, a tight arc as wide as the water allows, helm amidships
       const back = dir > 0 ? 0 : side * Math.PI
       turn = bearing(chart, y) + back || 1e-9
-      const most = 4.6 * (1 + 0.7 * clamp(Math.abs(ahead) / view, 0, 1))
-      // the helm moves no faster than a hull can take it: the rate of turn changes by a bounded step each frame
-      const dw = clamp(
-        (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / 0.08)),
-        -TURN_ACCEL * dt,
-        TURN_ACCEL * dt,
-      )
-      w += dw
+      // the helm moves no faster than a hull can take it, and eases off before the new heading is reached
+      const error = turn - a
+      const rate = Math.sign(error) * Math.min(TURN_MOST, approach(Math.abs(error), 4, TURN_ACCEL * 0.5))
+      w += clamp((rate - w) / 0.08, -TURN_ACCEL, TURN_ACCEL) * dt
       a += w * dt
-      // her speed follows the turn, and never past the speed limit nor faster than she can gather it
-      const target = Math.min(Math.abs(w) * tightTurn * l * wide, fast)
-      const dv = clamp((target - v) * (1 - Math.exp(-dt / 0.09)), -fast * 2 * dt, fast * 2 * dt)
-      v = Math.max(0, v + dv)
+      // her speed follows the turn
+      throttle(Math.min(Math.abs(w) * tightTurn * l * wide, fast))
       x -= Math.sin(a) * v * dt
       y += Math.cos(a) * v * dt
       if (Math.abs(turn - a) < 0.16) {
@@ -210,32 +225,43 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
         lean = Math.tan(a - bearing(chart, y) - back)
       }
     } else {
-      // under way along the course: a critically damped follower of the place she is wanted. It never accelerates or
-      // brakes harder than aMax, and never sails faster than it could stop in the distance left (so she never overshoots).
-      const k = 6
-      const brake = Math.sqrt(2 * aMax * gap)
-      v = clamp(v + clamp(k * k * gap - 2 * k * v, -aMax, aMax) * dt, 0, Math.min(fast, brake))
-      const ds = Math.min(gap, v * dt)
-      if (gap < 0.01) v = 0
+      // under way along the course: the nearer the place she is wanted, the slower, so she glides onto it; when it
+      // moves astern of her she brakes and carries her way, and does not stop dead
+      throttle(Math.min(fast, approach(gap, 2.5, aMax * 0.7)))
+      let ds = v * dt
       if (ds > 0) {
         const k = 3 / Math.max(l, v * 0.2)
         const off = x - here.x // off the course, and its change per unit sailed
         const m = lean * -dir
         const b = m + k * off
-        const q = Math.exp(-k * ds)
-        const p = along(chart, here.s + dir * ds)
-        x = p.x + (off + b * ds) * q
-        y = p.y
-        lean = (b - k * (off + b * ds)) * q * -dir
-        a = -Math.atan(p.dx) + Math.atan(lean) + (dir > 0 ? 0 : side * Math.PI)
+        const sail = () => {
+          const q = Math.exp(-k * ds)
+          const p = along(chart, here.s + dir * ds)
+          return { p, x: p.x + (off + b * ds) * q, q }
+        }
+        let next = sail()
+        // coming back onto the course counts towards her speed too
+        const run = Math.hypot(next.x - x, next.p.y - y)
+        if (run > v * dt) {
+          ds *= (v * dt) / run
+          next = sail()
+        }
+        x = next.x
+        y = next.p.y
+        lean = (b - k * (off + b * ds)) * next.q * -dir
+        a = -Math.atan(next.p.dx) + Math.atan(lean) + (dir > 0 ? 0 : side * Math.PI)
       }
       w = 0
     }
 
     // a phone has land only towards the end of its chart
-    if (chart !== PHONE || y > 950) fendOff(v * dt * 1.5)
+    if (chart !== PHONE || y > 950) fendOff((v * 1.5 + view * 0.45) * dt)
 
-    const stern = { x: x + Math.sin(a) * 0.2 * l, y: y - Math.cos(a) * 0.2 * l }
+    const helm = Math.sign(a - head) * Math.min(TURN_MOST * 1.15, approach(Math.abs(a - head), 9, TURN_ACCEL * 0.6))
+    swing += clamp((helm - swing) / 0.05, -TURN_ACCEL, TURN_ACCEL) * dt
+    head += swing * dt
+
+    const stern = { x: x + Math.sin(head) * 0.2 * l, y: y - Math.cos(head) * 0.2 * l }
     const last = trail[trail.length - 1]
     if (Math.hypot(stern.x - last.x, stern.y - last.y) > l * 0.03) {
       trail.push({ ...stern, t: now, e: clamp(v / (l * 1.3), 0, 1) })
@@ -246,8 +272,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
   /** Her track, from the bow to the oldest foam, in equal steps. */
   const track = (now: number, steps: number) => {
     const hull = l * sizeAt(chart, y)
-    const sin = -Math.sin(a)
-    const cos = Math.cos(a)
+    const sin = -Math.sin(head)
+    const cos = Math.cos(head)
     const out: TrackPoint[] = []
     const step = 4.1 / steps
     const live = clamp(v / (l * 1.3), 0, 1)
@@ -289,10 +315,10 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     steer,
     track,
     get place() {
-      return { x, y, a }
+      return { x, y, a: head }
     },
     get resting() {
-      return v < 0.05 && !turn
+      return v < 0.05 && !turn && Math.abs(a - head) < 0.01 && Math.abs(swing) < 0.05
     },
   }
 }

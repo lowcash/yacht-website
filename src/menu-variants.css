@@ -1,0 +1,77 @@
+/* Dev server only (see App.tsx): two other markers of the chapter in view, to compare with the built-in one. */
+
+/* b: a berth. Phone: the whole line in navy, edge to edge, with a pink mooring stripe. Desktop: a navy plate. */
+[data-menu='b'] .nav > a:not(.btn)[aria-current] {
+  color: #fff;
+}
+[data-menu='b'] .nav > a:not(.btn)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 20px -12px 15px;
+  border-radius: 4px;
+  background: var(--deep);
+  clip-path: none;
+  opacity: 0;
+}
+[data-menu='b'] .nav > a[aria-current]::before {
+  opacity: 1;
+}
+[data-menu='b'] .nav > a:not(.btn)::after {
+  display: none;
+}
+
+/* c: a pennant. Pale pink ground and a small pennant; the words stay navy. */
+[data-menu='c'] .nav > a:not(.btn)[aria-current] {
+  color: var(--deep);
+}
+[data-menu='c'] .nav > a:not(.btn)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -14px calc(-1 * var(--scale));
+  background: #ffe3f0;
+  clip-path: none;
+  opacity: 0;
+}
+[data-menu='c'] .nav > a[aria-current]::before {
+  opacity: 1;
+}
+
+@media (max-width: 700px) {
+  [data-menu='b'] .nav > a:not(.btn)[aria-current],
+  [data-menu='c'] .nav > a:not(.btn)[aria-current] {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+  [data-menu='b'] .nav > a:not(.btn)::before,
+  [data-menu='c'] .nav > a:not(.btn)::before {
+    z-index: 0;
+    inset: 0 auto 0 0;
+    width: 8px;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    background: #ff4f9e;
+    transform: none;
+  }
+  [data-menu='b'] .nav > a:not(.btn)[aria-current] {
+    background: var(--deep);
+    border-bottom-color: var(--deep);
+  }
+  [data-menu='c'] .nav > a:not(.btn)[aria-current] {
+    background: #ffe3f0;
+  }
+  [data-menu='c'] .nav > a:not(.btn)::after {
+    display: block;
+    left: auto;
+    right: var(--gutter);
+    bottom: 50%;
+    width: calc(11 * var(--u));
+    height: calc(6 * var(--u));
+    margin-bottom: calc(-3 * var(--u));
+    border-radius: 0;
+    background: #ff4f9e;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}

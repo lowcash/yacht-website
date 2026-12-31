@@ -299,6 +299,14 @@ export default function App() {
   const [active, setActive] = useState<string | null>(null)
 
   useEffect(() => startFilms(), [])
+  // dev server only: ?menu=b|c tries the other markers of the chapter in view (a is the one built in)
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const variant = new URLSearchParams(location.search).get('menu')
+    if (variant !== 'b' && variant !== 'c') return
+    document.documentElement.dataset.menu = variant
+    void import('./menu-variants.css')
+  }, [])
   useEffect(() => fitRules(), [])
   // after the children's effects: the voyage has measured the page by now
   useEffect(() => startChapters(SECTION_IDS, setActive), [])

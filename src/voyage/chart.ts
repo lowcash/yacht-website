@@ -110,8 +110,9 @@ export function spot(c: Chart, y: number): Spot {
 export function along(c: Chart, s: number): Spot {
   let a = 0
   let b = c.s.length - 1
-  if (s >= c.s[b]) return spot(c, c.end + (s - c.s[b]) * 0.97)
-  if (s <= 0) return spot(c, c.start + s)
+  // beyond both ends the exact reverse of spot(), or a ship lying there would creep towards the end
+  if (s >= c.s[b]) return spot(c, c.start + STEP * (b + (s - c.s[b]) / (c.s[b] - c.s[b - 1])))
+  if (s <= 0) return spot(c, c.start + (STEP * s) / (c.s[1] - c.s[0]))
   while (b - a > 1) {
     const m = (a + b) >> 1
     if (c.s[m] > s) b = m

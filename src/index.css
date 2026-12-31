@@ -28,6 +28,8 @@
   --mist: #e2eef6;
   --pink: #ff77b3;
   --mark: #7fb4cf;
+  /* the pink dark enough to be read on the white margin */
+  --pink-ink: #cf1470;
   --gutter: clamp(20px, 5vw, 120px);
   --top: 80px;
   --u: 1vw; /* script sets the exact value, without the scrollbar */
@@ -175,22 +177,24 @@ em {
   white-space: nowrap;
 }
 .nav > a:not(.btn)::after {
-  /* a short accent under the label, centred: the active chapter stands out without a heavy full-row rule */
+  /* the stretch of the chart's scale under the label: in pink, as wide as the word, it says where you are */
   content: '';
   position: absolute;
   z-index: 1;
-  left: 50%;
-  width: 22px;
-  margin-left: -11px;
+  left: 0;
+  right: 0;
   bottom: calc(-1 * var(--scale));
-  height: calc(var(--scale) * 1.5);
+  height: calc(var(--scale) * 1.4);
   border-radius: 2px;
   background: var(--mark);
   transform: scaleX(0);
   transition: transform 0.25s ease;
 }
+.nav > a[aria-current] {
+  color: var(--pink-ink);
+}
 .nav > a[aria-current]::after {
-  --mark: #f0308a;
+  --mark: var(--pink-ink);
   transform: none;
 }
 .nav .btn,
@@ -953,16 +957,44 @@ a,
     font: 400 calc(8.4 * var(--u))/1.12 var(--display);
     text-transform: uppercase;
   }
+  /* the chapter in view: pink words, her bow pointing at them, and the line under them drawn in pink */
+  .nav > a:not(.btn) {
+    transition:
+      color 0.2s ease,
+      padding-left 0.25s ease;
+  }
+  .nav > a[aria-current] {
+    padding-left: min(calc(10 * var(--u)), 40px);
+  }
+  .nav > a:not(.btn)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: min(calc(6 * var(--u)), 24px);
+    height: min(calc(6 * var(--u)), 24px);
+    margin-top: calc(min(calc(6 * var(--u)), 24px) / -2);
+    background: var(--pink-ink);
+    clip-path: polygon(0 0, 100% 50%, 0 100%, 26% 50%);
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s ease;
+  }
+  .nav > a[aria-current]::before {
+    opacity: 1;
+    transform: none;
+  }
   .nav > a:not(.btn)::after {
-    /* the same short centred marker as on the desktop, under the chapter's line */
-    left: 50%;
-    width: 22px;
-    margin-left: -11px;
-    bottom: -3px;
+    bottom: -2px;
+    height: 3px;
   }
   .nav .btn {
     display: flex;
     flex: none;
+    justify-content: center;
+    gap: 12px;
     margin-top: auto;
   }
   html.open {
@@ -1225,7 +1257,7 @@ html:not(.sail) .fleet canvas,
   .nav > a:not(.btn) {
     flex: 0 0 auto;
     min-height: 40px;
-    padding: 6px 0;
+    padding-block: 6px;
     font-size: 30px;
     line-height: 1.12;
   }
