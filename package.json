@@ -20,6 +20,7 @@
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "test:e2e:ci-like": "CI=1 CPU_SLOW=4 playwright test",
     "test:e2e:baseline": "playwright test tests/e2e/smoke.spec.ts",
     "test:e2e:baseline:ci": "mkdir -p ./test-results && playwright test tests/e2e/smoke.spec.ts --reporter=json > ./test-results/playwright-baseline.json",
     "perf:lighthouse": "pnpm run perf:lighthouse:desktop && pnpm run perf:lighthouse:mobile",

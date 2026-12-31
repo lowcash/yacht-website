@@ -34,7 +34,14 @@ const PHONE: Place[] = [
 
 for (const [width, height] of SIZES) {
   test.describe(`at ${width}x${height}`, () => {
-    test.beforeEach(async ({ page }) => {
+    test.beforeEach(async ({ page }, testInfo) => {
+      // a phone browser has a phone screen: the wide maps are walked on the desktop browser only
+      test.skip(testInfo.project.name === 'mobile-safari' && width > 700, 'the wide maps belong to the desktop browser')
+      // a slow runner (CI) draws each frame more slowly: CPU_SLOW=4 makes this machine as slow as one, to catch it here
+      if (process.env.CPU_SLOW && testInfo.project.name === 'desktop-chrome') {
+        const cdp = await page.context().newCDPSession(page)
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU_SLOW) })
+      }
       // her course does not depend on the drawn water, and software WebGL and films would make every frame slow
       await page.addInitScript(() => {
         const get = HTMLCanvasElement.prototype.getContext
@@ -124,9 +131,10 @@ for (const [width, height] of SIZES) {
             })
             await rest(1)
           }
-          await rest(45)
+          await rest(30)
         }
-        const step = innerHeight / 24
+        // the steps are at most 120 frames a pass, so a long page costs no more frames than a short one
+        const step = Math.max(innerHeight / 24, max / 120)
         await go(max, step)
         await go(0, step)
         for (let at = 0.1; at < 0.8; at += 0.15) {

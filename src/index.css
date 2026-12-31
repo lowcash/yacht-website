@@ -175,13 +175,16 @@ em {
   white-space: nowrap;
 }
 .nav > a:not(.btn)::after {
+  /* a short accent under the label, centred: the active chapter stands out without a heavy full-row rule */
   content: '';
   position: absolute;
   z-index: 1;
-  left: -6px;
-  right: -6px;
+  left: 50%;
+  width: 22px;
+  margin-left: -11px;
   bottom: calc(-1 * var(--scale));
-  height: var(--scale);
+  height: calc(var(--scale) * 1.5);
+  border-radius: 2px;
   background: var(--mark);
   transform: scaleX(0);
   transition: transform 0.25s ease;
@@ -502,17 +505,27 @@ blockquote em {
   width: 44px;
   height: 44px;
 }
+/* the arrow fades in and out and sinks a little as it goes: both ways, and at once when the visitor asks for no motion */
 #hero > .cue {
   transition:
-    opacity 0.25s ease,
+    opacity 0.6s ease,
+    transform 0.6s ease,
     visibility 0s;
 }
 .scrolled #hero > .cue {
   visibility: hidden;
   opacity: 0;
+  transform: translateY(8px);
   transition:
-    opacity 0.25s ease,
-    visibility 0s 0.25s;
+    opacity 0.6s ease,
+    transform 0.6s ease,
+    visibility 0s 0.6s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #hero > .cue,
+  .scrolled #hero > .cue {
+    transition: none;
+  }
 }
 .cue svg {
   width: 28px;
@@ -944,6 +957,8 @@ a,
     /* the mark lies along the whole rule under the chapter */
     left: 0;
     right: 0;
+    width: auto;
+    margin-left: 0;
     bottom: -3px;
   }
   .nav .btn {
