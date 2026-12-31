@@ -4,6 +4,9 @@ import type { TrackPoint } from './water'
 /* She is a boat, not a slider: a place, a heading and a speed that is never negative. The scroll only says where she is
    wanted. Wanted astern of her, she puts the helm over, comes about in a tight arc and sails back bow first. */
 
+/** the most her rate of turn may change, in radians per second squared */
+const TURN_ACCEL = 25
+
 /** left, top, right, bottom in map units */
 export type Area = [number, number, number, number]
 
@@ -145,7 +148,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
 
   const steer = (dt: number, to: number, now: number, top: number, view: number) => {
     /* her fastest, however far the page has run ahead of her */
-    const fast = view * 1.5
+    const fast = view * 1.2
     // left behind the window's edge: she re-enters from there, already on her way
     if (y > top + view + l * 1.25 && to < y) {
       lay(Math.max(to, top + view + l * 1.2), -1)
@@ -154,10 +157,11 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       lay(Math.min(to, top - l * 1.2), 1)
       v = fast
     }
+    // the most she may speed up or brake by, and the fastest she sails
+    const aMax = fast * 2
     const here = spot(chart, y)
     const ahead = (spot(chart, to).s - here.s) * dir
     const gap = Math.max(0, ahead)
-    const far = Math.max(0, Math.abs(ahead) - view * 0.24) / (view * 0.08)
 
     // small or passing corrections of the page are not worth a turn: she simply lies still
     astern = ahead < -l * 0.5 ? astern + dt : 0
@@ -187,9 +191,18 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       const back = dir > 0 ? 0 : side * Math.PI
       turn = bearing(chart, y) + back || 1e-9
       const most = 4.6 * (1 + 0.7 * clamp(Math.abs(ahead) / view, 0, 1))
-      w += (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / 0.08))
+      // the helm moves no faster than a hull can take it: the rate of turn changes by a bounded step each frame
+      const dw = clamp(
+        (clamp((turn - a) * 7.5, -most, most) - w) * (1 - Math.exp(-dt / 0.08)),
+        -TURN_ACCEL * dt,
+        TURN_ACCEL * dt,
+      )
+      w += dw
       a += w * dt
-      v += (Math.abs(w) * tightTurn * l * wide - v) * (1 - Math.exp(-dt / 0.09))
+      // her speed follows the turn, and never past the speed limit nor faster than she can gather it
+      const target = Math.min(Math.abs(w) * tightTurn * l * wide, fast)
+      const dv = clamp((target - v) * (1 - Math.exp(-dt / 0.09)), -fast * 2 * dt, fast * 2 * dt)
+      v = Math.max(0, v + dv)
       x -= Math.sin(a) * v * dt
       y += Math.cos(a) * v * dt
       if (Math.abs(turn - a) < 0.16) {
@@ -197,10 +210,12 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
         lean = Math.tan(a - bearing(chart, y) - back)
       }
     } else {
-      // under way along the course, easing back onto it by distance sailed, never past the place she is wanted.
-      const want = Math.min((gap / 0.16) * (1 + far), fast)
-      v += (want - v) * (1 - Math.exp(-dt / (want > v ? 0.3 : 0.14)))
-      const ds = Math.min(gap, v * dt, gap * (1 - Math.exp((-dt * (1 + far)) / 0.14)))
+      // under way along the course: a critically damped follower of the place she is wanted. It never accelerates or
+      // brakes harder than aMax, and never sails faster than it could stop in the distance left (so she never overshoots).
+      const k = 6
+      const brake = Math.sqrt(2 * aMax * gap)
+      v = clamp(v + clamp(k * k * gap - 2 * k * v, -aMax, aMax) * dt, 0, Math.min(fast, brake))
+      const ds = Math.min(gap, v * dt)
       if (gap < 0.01) v = 0
       if (ds > 0) {
         const k = 3 / Math.max(l, v * 0.2)
@@ -212,7 +227,6 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
         x = p.x + (off + b * ds) * q
         y = p.y
         lean = (b - k * (off + b * ds)) * q * -dir
-        v = Math.min(v, (ds / dt) * 1.5)
         a = -Math.atan(p.dx) + Math.atan(lean) + (dir > 0 ? 0 : side * Math.PI)
       }
       w = 0

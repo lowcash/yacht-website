@@ -954,11 +954,10 @@ a,
     text-transform: uppercase;
   }
   .nav > a:not(.btn)::after {
-    /* the mark lies along the whole rule under the chapter */
-    left: 0;
-    right: 0;
-    width: auto;
-    margin-left: 0;
+    /* the same short centred marker as on the desktop, under the chapter's line */
+    left: 50%;
+    width: 22px;
+    margin-left: -11px;
     bottom: -3px;
   }
   .nav .btn {
