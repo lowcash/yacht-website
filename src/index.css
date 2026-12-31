@@ -30,6 +30,7 @@
   --mark: #7fb4cf;
   /* the pink dark enough to be read on the white margin */
   --pink-ink: #cf1470;
+  --stripe: #ff4f9e;
   --gutter: clamp(20px, 5vw, 120px);
   --top: 80px;
   --u: 1vw; /* script sets the exact value, without the scrollbar */
@@ -176,25 +177,33 @@ em {
   font-weight: 500;
   white-space: nowrap;
 }
-.nav > a:not(.btn)::after {
-  /* the stretch of the chart's scale under the label: in pink, as wide as the word, it says where you are */
+/* the chapter in view lies on a soft navy tint with a slim pink stripe (the earlier marker: ?menu=a, dev only) */
+.nav > a:not(.btn)::before {
   content: '';
   position: absolute;
-  z-index: 1;
+  z-index: -1;
+  inset: 20px -12px;
+  border-radius: 8px;
+  background: var(--mist);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.nav > a:not(.btn)::after {
+  content: '';
+  position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(-1 * var(--scale));
-  height: calc(var(--scale) * 1.4);
+  bottom: 20px;
+  height: 3px;
   border-radius: 2px;
-  background: var(--mark);
+  background: var(--stripe);
   transform: scaleX(0);
   transition: transform 0.25s ease;
 }
-.nav > a[aria-current] {
-  color: var(--pink-ink);
+.nav > a[aria-current]::before {
+  opacity: 1;
 }
 .nav > a[aria-current]::after {
-  --mark: var(--pink-ink);
   transform: none;
 }
 .nav .btn,
@@ -957,38 +966,26 @@ a,
     font: 400 calc(8.4 * var(--u))/1.12 var(--display);
     text-transform: uppercase;
   }
-  /* the chapter in view: pink words, her bow pointing at them, and the line under them drawn in pink */
+  /* the chapter in view: a soft inset plate, the words staying in line with the others, the pink stripe at its side */
   .nav > a:not(.btn) {
-    transition:
-      color 0.2s ease,
-      padding-left 0.25s ease;
+    transition: background-color 0.25s ease;
   }
   .nav > a[aria-current] {
-    padding-left: min(calc(10 * var(--u)), 40px);
+    margin-inline: -14px;
+    padding-inline: 14px;
+    border-radius: 10px;
+    background: var(--mist);
+    border-bottom-color: transparent;
   }
   .nav > a:not(.btn)::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: min(calc(6 * var(--u)), 24px);
-    height: min(calc(6 * var(--u)), 24px);
-    margin-top: calc(min(calc(6 * var(--u)), 24px) / -2);
-    background: var(--pink-ink);
-    clip-path: polygon(0 0, 100% 50%, 0 100%, 26% 50%);
-    opacity: 0;
-    transform: translateX(-8px);
-    transition:
-      opacity 0.2s ease,
-      transform 0.25s ease;
-  }
-  .nav > a[aria-current]::before {
-    opacity: 1;
-    transform: none;
+    z-index: 0;
+    inset: 20% auto 20% 0;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--stripe);
   }
   .nav > a:not(.btn)::after {
-    bottom: -2px;
-    height: 3px;
+    display: none;
   }
   .nav .btn {
     display: flex;

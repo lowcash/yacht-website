@@ -299,12 +299,11 @@ export default function App() {
   const [active, setActive] = useState<string | null>(null)
 
   useEffect(() => startFilms(), [])
-  // dev server only: ?menu=b|c tries the other markers of the chapter in view (a is the one built in)
+  // dev server only: ?menu=a shows the earlier marker of the chapter in view
   useEffect(() => {
     if (!import.meta.env.DEV) return
-    const variant = new URLSearchParams(location.search).get('menu')
-    if (variant !== 'b' && variant !== 'c') return
-    document.documentElement.dataset.menu = variant
+    if (new URLSearchParams(location.search).get('menu') !== 'a') return
+    document.documentElement.dataset.menu = 'a'
     void import('./menu-variants.css')
   }, [])
   useEffect(() => fitRules(), [])

@@ -31,7 +31,7 @@ describe.each([
       last = now
       late = Math.abs(now.y - to)
     }
-    expect(most).toBeLessThan(view * 0.7 * dt)
+    expect(most).toBeLessThan(view * 0.88 * dt)
     expect(late).toBeLessThan(chart.len)
   })
 })
@@ -52,11 +52,11 @@ describe.each([
 ])('the yacht on the %s map, reversal', (_, chart, view, tight) => {
   it.each([
     // the page turns round every few seconds; then again before she has come about
-    ['open sea', 1, 120, 60, 1.1],
-    ['channel with land', 0.6, 120, 60, 1.1],
-    ['no room', 0, 120, 60, 1.1],
-    ['restless page', 1, 27, 13, 1.5],
-    ['very restless page', 1, 10, 5, 1.5],
+    ['open sea', 1, 120, 60, 1.55],
+    ['channel with land', 0.6, 120, 60, 1.55],
+    ['no room', 0, 120, 60, 1.55],
+    ['restless page', 1, 27, 13, 2],
+    ['very restless page', 1, 10, 5, 2],
   ])('bounded speed, turn and acceleration: %s', (__, water, scrolling, still, accel) => {
     const ship = createShip(chart, { water: () => water, busy: [], solid: [] }, tight)
     const dt = 1 / 60
@@ -92,7 +92,7 @@ describe.each([
       before = inSight ? [speed, turn] : null
       last = now
     }
-    expect(most.speed).toBeLessThan(view * 0.66)
+    expect(most.speed).toBeLessThan(view * 0.86)
     expect(most.accel).toBeLessThan(view * accel)
     expect(most.turn).toBeLessThan(2.7)
     expect(most.turnAccel).toBeLessThan(13)
@@ -124,9 +124,42 @@ describe.each([
       last = ship.place.y
     }
     // no step when she sets off, nor when she gets there
-    expect(jolt).toBeLessThan(view * 1.05)
+    expect(jolt).toBeLessThan(view * 1.45)
     expect(furthest).toBeLessThan(0.5)
     expect(Math.abs(ship.place.y - to)).toBeLessThan(chart.len * 0.2)
+    expect(ship.resting).toBe(true)
+  })
+})
+
+/* Lying still with her hull over the shore, she is pushed off: the push builds up and dies away, never with a step. */
+describe.each([
+  ['wide', WIDE, 62.5],
+  ['phone', PHONE, 216],
+])('the yacht on the %s map, pushed off the shore', (_, chart, view) => {
+  it('ramps the push up and down and comes to rest', () => {
+    let shore = -1
+    const ship = createShip(chart, { water: (x) => (x > shore ? 1 : 0), busy: [], solid: [] }, 0.3)
+    const dt = 1 / 60
+    // towards the end of the chart, where a phone has land too
+    const top = chart.end - view
+    ship.lay(top + view / 2, 1)
+    const from = ship.place.x
+    shore = from - chart.len * 0.02
+    let last = ship.place
+    let speed = 0
+    const most = { speed: 0, accel: 0 }
+    for (let i = 0; i < 600; i++) {
+      for (let j = 0; j < 4; j++) ship.steer(dt / 4, top + view / 2, 0, top, view)
+      const now = Math.hypot(ship.place.x - last.x, ship.place.y - last.y) / dt
+      most.speed = Math.max(most.speed, now)
+      most.accel = Math.max(most.accel, Math.abs(now - speed) / dt)
+      speed = now
+      last = ship.place
+    }
+    expect(ship.place.x).toBeGreaterThan(from)
+    expect(most.speed).toBeLessThan(view * 0.32)
+    expect(most.accel).toBeLessThan(view * 0.85)
+    expect(speed).toBe(0)
     expect(ship.resting).toBe(true)
   })
 })
