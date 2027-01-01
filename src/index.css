@@ -177,34 +177,25 @@ em {
   font-weight: 500;
   white-space: nowrap;
 }
-/* the chapter in view lies on a soft navy tint with a slim pink stripe (the earlier marker: ?menu=a, dev only) */
+/* the chapter in view is marked by a calm pink wave under its word; it only fades in (the earlier marker: ?menu=a, dev only) */
 .nav > a:not(.btn)::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 20px -12px;
-  border-radius: 8px;
-  background: var(--mist);
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  display: none;
 }
 .nav > a:not(.btn)::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 20px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--stripe);
-  transform: scaleX(0);
-  transition: transform 0.25s ease;
-}
-.nav > a[aria-current]::before {
-  opacity: 1;
+  bottom: 14px;
+  height: 9px;
+  opacity: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9' viewBox='0 0 18 9'%3E%3Cpath d='M0 4.5 Q4.5 0 9 4.5 T18 4.5' fill='none' stroke='%23cf1470' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")
+    repeat-x left center / 18px 9px;
+  transition: opacity 0.4s ease;
 }
 .nav > a[aria-current]::after {
-  transform: none;
+  opacity: 1;
 }
 .nav .btn,
 .menu {
@@ -771,9 +762,6 @@ a,
   .codes a:hover img {
     box-shadow: 0 0 0 3px var(--pink);
   }
-  .nav > a:not(.btn):hover::after {
-    transform: none;
-  }
   .logo:hover {
     opacity: 0.8;
   }
@@ -966,23 +954,24 @@ a,
     font: 400 calc(8.4 * var(--u))/1.12 var(--display);
     text-transform: uppercase;
   }
-  /* the chapter in view: a soft inset plate, the words staying in line with the others, the pink stripe at its side */
-  .nav > a:not(.btn) {
-    transition: background-color 0.25s ease;
-  }
+  /* the chapter in view: its word stays in line with the others, a calm wave runs down the edge at its side */
   .nav > a[aria-current] {
-    margin-inline: -14px;
-    padding-inline: 14px;
-    border-radius: 10px;
-    background: var(--mist);
-    border-bottom-color: transparent;
+    background: none;
   }
   .nav > a:not(.btn)::before {
-    z-index: 0;
-    inset: 20% auto 20% 0;
-    width: 4px;
-    border-radius: 2px;
-    background: var(--stripe);
+    display: block;
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -16px;
+    width: 9px;
+    height: auto;
+    opacity: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='18' viewBox='0 0 9 18'%3E%3Cpath d='M4.5 0 Q0 4.5 4.5 9 T4.5 18' fill='none' stroke='%23cf1470' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")
+      repeat-y center top / 9px 18px;
+    transition: opacity 0.4s ease;
+  }
+  .nav > a[aria-current]::before {
+    opacity: 1;
   }
   .nav > a:not(.btn)::after {
     display: none;
@@ -1381,5 +1370,13 @@ html:not(.sail) .fleet canvas,
   }
   #customs .list {
     width: calc(26 * var(--u));
+  }
+}
+
+/* the chapter marks only fade in; a visitor who asks for reduced motion gets them at once */
+@media (prefers-reduced-motion: reduce) {
+  .nav > a:not(.btn)::before,
+  .nav > a:not(.btn)::after {
+    transition: none;
   }
 }
