@@ -125,7 +125,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
         const across = (j / 4) * 0.38 * k
         const qx = px + sin * forth + cos * across
         const qy = py + cos * forth - sin * across
-        if (qx >= 0 && qx <= 100 && around.water(qx, qy) < 0.5) return true
+        // past the side of the map the coast at its edge runs on, or sliding off would pass for open water
+        if (around.water(qx, qy) < 0.5) return true
       }
     return false
   }
@@ -133,15 +134,21 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
   /** Where the nearest open water is from her, as a unit step; none while she floats free. */
   const offShore = (): [number, number] => {
     if (!aground(x, y)) return [0, 0]
-    for (let d = 0.5; d <= 20; d += 0.5)
-      for (const [dx, dy] of [
+    // sideways if that will do at all: up or down the page works against her way
+    for (const ways of [
+      [
         [1, 0],
         [-1, 0],
+      ],
+      [
         [0, -dir],
         [0, dir],
-      ])
-        // off the map is not open water to make for
-        if (x + dx * d >= 0 && x + dx * d <= 100 && !aground(x + dx * d, y + dy * d)) return [dx, dy]
+      ],
+    ])
+      for (let d = 0.5; d <= 20; d += 0.5)
+        for (const [dx, dy] of ways)
+          // off the map is not open water to make for
+          if (x + dx * d >= 0 && x + dx * d <= 100 && !aground(x + dx * d, y + dy * d)) return [dx, dy]
     return [0, 0]
   }
 
@@ -159,41 +166,70 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     y += shoveY * dt
   }
 
-  /** Open water under her whole hull all along a half circle of this radius to this side. */
-  const fits = (way: number, r: number) => {
-    const fx = -Math.sin(a)
-    const fy = Math.cos(a)
-    for (let i = 0; i <= 12; i++) {
-      const t = (i * Math.PI) / 12
-      const px = x + fx * r * Math.sin(t) - way * r * (1 - Math.cos(t))
-      const py = y + fy * r * Math.sin(t)
-      if (aground(px, py, fx * Math.cos(t) - way * Math.sin(t), fy * Math.cos(t))) return false
+  /** Her rate of turn a moment later: the helm moves no faster than a hull can take it, and eases off before the new
+      heading is reached. */
+  const helmOver = (rate: number, error: number, dt: number) => {
+    const most = Math.sign(error) * Math.min(TURN_MOST, approach(Math.abs(error), 4, TURN_ACCEL * 0.5))
+    return rate + clamp((most - rate) / 0.08, -TURN_ACCEL, TURN_ACCEL) * dt
+  }
+
+  /** Her speed a moment later: it eases towards the wanted one, and never changes faster than she can gather it. */
+  const throttled = (speed: number, target: number, dt: number, view: number) =>
+    Math.max(0, speed + clamp((target - speed) / 0.09, -view * ACCEL, view * ACCEL) * dt)
+
+  /** her speed follows the turn, and she keeps some way on, so she never lies stopped waiting for her bow to swing;
+      in a tight place less of it, or the turn could not be tight */
+  const turnSpeed = (rate: number, circle: number, view: number) =>
+    clamp(Math.abs(rate) * tightTurn * l * circle, view * TURN_WAY * Math.min(1, circle), view * FAST)
+
+  /** Open water under her whole hull all along the turn to this side, sailed as she will really sail it: the helm and
+      her way take a while, so it is wider than the circle alone. */
+  const fits = (way: number, circle: number, view: number) => {
+    let pa = a
+    if (dir < 0 && Math.sign(pa) !== way) pa += way * 2 * Math.PI
+    // the heading she will turn to, as steer() will see it with the new side and direction
+    const to = dir > 0 ? way * Math.PI : 0
+    let px = x
+    let py = y
+    let rate = swing
+    let speed = v
+    const dt = 1 / 30
+    for (let i = 0; i < 180; i++) {
+      const error = bearing(chart, py) + to - pa
+      if (Math.abs(error) < 0.16) break
+      rate = helmOver(rate, error, dt)
+      pa += rate * dt
+      speed = throttled(speed, turnSpeed(rate, circle, view), dt, view)
+      px -= Math.sin(pa) * speed * dt
+      py += Math.cos(pa) * speed * dt
+      // off the map nothing says land, but a turn out there brings her back across the coast at its edge
+      if (px < 0 || px > 100 || aground(px, py, -Math.sin(pa), Math.cos(pa))) return false
     }
     return true
   }
 
   /** The widest circle that stays off the land, on the side asked for if it will do: how wide, and which way. */
-  const circle = (preferred: number) => {
-    for (const wide of [2.2, 1.7, 1.25, 0.85, 0.5])
-      for (const way of [preferred, -preferred]) if (fits(way, wide * tightTurn * l)) return { way, wide }
+  const circle = (preferred: number, view: number) => {
+    for (const wide of [2.2, 1.7, 1.25, 0.85, 0.5, 0.2])
+      for (const way of [preferred, -preferred]) if (fits(way, wide, view)) return { way, wide }
     return { way: preferred, wide: 0.2 }
   }
 
   const steer = (dt: number, to: number, now: number, top: number, view: number) => {
     /* her fastest, however far the page has run ahead of her */
     const fast = view * FAST
-    // left behind the window's edge: she re-enters from there, already on her way
-    if (y > top + view + l * 1.25 && to < y) {
-      lay(Math.max(to, top + view + l * 1.2), -1)
-      v = fast
-    } else if (y < top - l * 1.25 && to > y) {
-      lay(Math.min(to, top - l * 1.2), 1)
-      v = fast
-    }
     const aMax = view * ACCEL
-    /** her speed eases towards the wanted one, and never changes faster than aMax */
+    /** the fastest she may sail with this much of the course still ahead of her, and still stop there */
+    const cruise = (gap: number) => Math.min(fast, approach(gap, 2.5, aMax * 0.7))
+    // left behind the window's edge: she re-enters from there, already on her way, no faster than she can stop
+    const enter = (at: number, way: 1 | -1) => {
+      lay(at, way)
+      v = cruise(Math.abs(spot(chart, to).s - spot(chart, at).s))
+    }
+    if (y > top + view + l * 1.25 && to < y) enter(Math.max(to, top + view + l * 1.2), -1)
+    else if (y < top - l * 1.25 && to > y) enter(Math.min(to, top - l * 1.2), 1)
     const throttle = (target: number) => {
-      v = Math.max(0, v + clamp((target - v) / 0.09, -aMax, aMax) * dt)
+      v = throttled(v, target, dt, view)
     }
     const here = spot(chart, y)
     const ahead = (spot(chart, to).s - here.s) * dir
@@ -209,7 +245,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     let way = wanted && chart !== PHONE ? chooseSide() : 0
     const small = wanted && !way
     if (small) way = x > 50 ? -1 : 1
-    const found = wanted ? circle(way) : null
+    const found = wanted ? circle(way, view) : null
     if (found) way = found.way
     if (way || (early && astern > 0.07)) {
       dir = -dir
@@ -230,13 +266,9 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       // coming about: helm over, a tight arc as wide as the water allows, helm amidships
       const back = dir > 0 ? 0 : side * Math.PI
       turn = bearing(chart, y) + back || 1e-9
-      // the helm moves no faster than a hull can take it, and eases off before the new heading is reached
-      const error = turn - a
-      const rate = Math.sign(error) * Math.min(TURN_MOST, approach(Math.abs(error), 4, TURN_ACCEL * 0.5))
-      w += clamp((rate - w) / 0.08, -TURN_ACCEL, TURN_ACCEL) * dt
+      w = helmOver(w, turn - a, dt)
       a += w * dt
-      // her speed follows the turn, and she keeps some way on, so she never lies stopped waiting for her bow to swing
-      throttle(clamp(Math.abs(w) * tightTurn * l * wide, view * TURN_WAY, fast))
+      throttle(turnSpeed(w, wide, view))
       x -= Math.sin(a) * v * dt
       y += Math.cos(a) * v * dt
       if (Math.abs(turn - a) < 0.16) {
@@ -246,7 +278,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     } else {
       // under way along the course: the nearer the place she is wanted, the slower, so she glides onto it; when it
       // moves astern of her she brakes and carries her way, and does not stop dead
-      throttle(Math.min(fast, approach(gap, 2.5, aMax * 0.7)))
+      throttle(cruise(gap))
       let ds = v * dt
       if (ds > 0) {
         const k = 3 / Math.max(l, v * 0.2)

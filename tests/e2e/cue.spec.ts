@@ -22,6 +22,31 @@ const opacityOver = (page: import('@playwright/test').Page, to: number, ms: numb
     [to, ms] as const,
   )
 
+/* A slow runner may draw only two pictures in the whole fade, so the fade is not sampled frame by frame: the transition
+   is caught as the page is marked, held at its middle, and then let run to its end. */
+const fadeTo = (page: import('@playwright/test').Page, to: number) =>
+  page.evaluate(
+    (to) =>
+      new Promise<{ ms: number; middle: number; end: number }>((done, failed) => {
+        const cue = document.querySelector<HTMLElement>('#hero > .cue')!
+        const opacity = () => Number(getComputedStyle(cue).opacity)
+        new MutationObserver((_, watch) => {
+          watch.disconnect()
+          // asking for the animations brings the styles up to date, which starts the transition
+          const fade = cue.getAnimations().find((a) => a instanceof CSSTransition && a.transitionProperty === 'opacity')
+          if (!fade) return failed(new Error(`no fade: the arrow is at ${opacity()} at once`))
+          const ms = Number(fade.effect!.getComputedTiming().endTime)
+          fade.pause()
+          fade.currentTime = ms / 2
+          const middle = opacity()
+          fade.finish()
+          done({ ms, middle, end: opacity() })
+        }).observe(document.documentElement, { attributeFilter: ['class'] })
+        scrollTo({ top: to, behavior: 'instant' })
+      }),
+    to,
+  )
+
 test.describe('scroll arrow', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -32,19 +57,17 @@ test.describe('scroll arrow', () => {
   })
 
   test('fades out when she scrolls away and fades back at the top', async ({ page }) => {
-    const down = await opacityOver(page, 300, 700)
-    expect(
-      down.some((o) => o > 0.05 && o < 0.95),
-      `opacities on the way out: ${down.join(' ')}`,
-    ).toBe(true)
-    expect(down.at(-1)).toBeLessThan(0.05)
-
-    const up = await opacityOver(page, 0, 700)
-    expect(
-      up.some((o) => o > 0.05 && o < 0.95),
-      `opacities on the way back: ${up.join(' ')}`,
-    ).toBe(true)
-    expect(up.at(-1)).toBeGreaterThan(0.95)
+    for (const [to, end] of [
+      [300, 0],
+      [0, 1],
+    ]) {
+      const fade = await fadeTo(page, to)
+      expect(fade.ms, `length of the fade to ${end}`).toBeGreaterThanOrEqual(500)
+      expect(fade.ms, `length of the fade to ${end}`).toBeLessThanOrEqual(700)
+      expect(fade.middle, `half way to ${end}`).toBeGreaterThan(0.05)
+      expect(fade.middle, `half way to ${end}`).toBeLessThan(0.95)
+      expect(Math.abs(fade.end - end), `at the end of the fade to ${end}`).toBeLessThan(0.05)
+    }
   })
 })
 
