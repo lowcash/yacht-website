@@ -37,7 +37,16 @@ export function startVoyage(fleet: HTMLElement) {
   /** from this scroll on there is no map left in the window */
   let cover = 0
   let dry: Print[] = []
-  let ship = createShip(chart)
+  /** the picture of open water as pixels, once read: she turns only where it says open */
+  let mask: { w: number; h: number; px: Uint8ClampedArray } | null = null
+  const open = (x: number, y: number) => {
+    if (!mask) return false
+    const px = Math.round(x)
+    const py = Math.round(y)
+    if (px < 0 || py < 0 || px >= mask.w || py >= mask.h) return false
+    return mask.px[(py * mask.w + px) * 4] >= 128
+  }
+  let ship = createShip(chart, open)
   let last = 0
   let drawn = 0
   let seen = -1
@@ -110,9 +119,17 @@ export function startVoyage(fleet: HTMLElement) {
     if (charted === chart) return
     const asked = (charted = chart)
     water?.dropMask()
+    mask = null
     const image = new Image()
     image.onload = () => {
-      if (charted === asked && !signal.aborted) water?.setMask(image)
+      if (charted !== asked || signal.aborted) return
+      water?.setMask(image)
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+      const ctx = canvas.getContext('2d')
+      if (ctx) {
+        ctx.drawImage(image, 0, 0)
+        mask = { w: image.width, h: image.height, px: ctx.getImageData(0, 0, image.width, image.height).data }
+      }
     }
     image.src = asset(asked.water)
   }
@@ -161,7 +178,7 @@ export function startVoyage(fleet: HTMLElement) {
       height,
       phone.matches ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 1.25) * Math.min(1, 1700 / width),
     )
-    ship = createShip(chart)
+    ship = createShip(chart, open)
     ship.lay(goal(clamp(scrollY, 0, max)), 1)
     cast()
   }
