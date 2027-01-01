@@ -1349,6 +1349,20 @@ html:not(.sail) .fleet canvas,
   }
 }
 
+/* hovers fade, they never snap */
+.logo {
+  transition: opacity 0.3s ease;
+}
+.direct a,
+.codes a {
+  transition:
+    color 0.3s ease,
+    text-decoration-color 0.3s ease;
+}
+.codes a img {
+  transition: box-shadow 0.3s ease;
+}
+
 /* a visitor who asks for reduced motion gets the chapter mark at once */
 @media (prefers-reduced-motion: reduce) {
   .nav > a:not(.btn) {
