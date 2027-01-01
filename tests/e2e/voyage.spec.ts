@@ -27,8 +27,8 @@ for (const slow of [false, true])
         const dx = now.x - last.x
         const dy = now.y - last.y
         const far = Math.hypot(dx, dy)
-        // a faded-out yacht may move as she likes: she comes back close to where she is wanted
-        if (far > 0.05 && now.seen > 0.05 && last.seen > 0.05) {
+        // a longer jump is the yacht entering the window again from its edge
+        if (far > 0.05 && far < 12) {
           moving++
           if (-Math.sin(now.heading) * dx + Math.cos(now.heading) * dy < -0.05) astern++
         }

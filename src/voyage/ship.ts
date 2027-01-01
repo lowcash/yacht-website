@@ -2,22 +2,18 @@ import { type Chart, along, bearing, clamp, sizeAt, spot } from './chart'
 import type { TrackPoint } from './water'
 
 /* She is a boat, not a slider. The scroll only says where she is wanted; she sails there along the course, which lies in
-   open water and bends no tighter than two hull lengths, at an unhurried pace and always bow first. She never races and never
-   spins: wanted far away, or astern for good, she fades out and comes back close to the place, already under way. */
+   open water and bends no tighter than two hull lengths, always bow first. She hurries a little to keep up, never spins or vanishes: left
+   behind, she slides out of the window with the map and comes sailing back in over the same edge. Wanted a little astern,
+   she simply lies where she is. */
 
 /** in hull lengths a second (squared): her cruising speed, and the most she gathers or loses */
 const CRUISE = 1.7
 const ACCEL = 0.8
 const BRAKE = 0.9
-/** in hull lengths: further ahead than this is not sailed; how far astern is let pass; how far short she comes back */
-const FAR = 6
-const SLACK = 0.5
-const LEAD = 0.9
-/** seconds: astern this long is no passing correction; the page must be this calm for her return; the two fades */
-const ASTERN = 0.5
-const CALM = 0.25
-const FADE_OUT = 0.35
-const FADE_IN = 0.6
+/** how much of her cruise she adds when left behind, so that an ordinary scroll does not lose her */
+const CATCH_UP = 1.5
+/** in hull lengths: how far beyond the window's edge she waits to come back in (just out of sight) */
+const EDGE = 0.6
 
 /** The rate to close a distance with: in proportion to it near the end, so she arrives without a step, and further out
     the most that can still be braked away. */
@@ -33,11 +29,8 @@ export function createShip(chart: Chart) {
   let v = 0
   /** 1 down the course, -1 back up */
   let dir: 1 | -1 = 1
-  /** how much of her is to be seen, and whether she is on her way out */
-  let seen = 1
-  let leaving = false
-  let astern = 0
-  let calm = 0
+  /** how fast the place she is wanted at moves on, evened out */
+  let pace = 0
   let wanted = 0
   let trail: { x: number; y: number; t: number; e: number }[] = []
 
@@ -48,50 +41,46 @@ export function createShip(chart: Chart) {
     pose.a = bearing(chart, p.y) + (dir > 0 ? 0 : Math.PI)
   }
 
-  const place = (at: number, way: 1 | -1) => {
+  /** Puts her at this distance, under way at this speed, with the wake such a speed leaves. */
+  const place = (at: number, way: 1 | -1, speed: number, now: number) => {
     s = at
     dir = way
-    v = astern = 0
+    v = speed
     put()
     trail = []
     for (let i = 60; i >= 0; i--) {
       const p = along(chart, s - way * (i * 0.08 + 0.2) * l)
-      trail.push({ x: p.x, y: p.y, t: -99, e: 0 })
+      trail.push({ x: p.x, y: p.y, t: now - (i * 0.08) / CRUISE, e: Math.min(1, speed / cruise) })
     }
   }
 
-  /** Lies her at this latitude, at rest and in full view. */
+  /** Lies her at this latitude, at rest. */
   const lay = (y: number, way: 1 | -1) => {
-    place(spot(chart, y).s, way)
+    place(spot(chart, y).s, way, 0, -99)
     wanted = s
-    seen = 1
-    leaving = false
+    pace = 0
   }
 
   const steer = (dt: number, to: number, now: number, top: number, view: number) => {
     const goal = spot(chart, to).s
-    // a page that moves no faster than she sails is one she can go along with
-    calm = Math.abs(goal - wanted) < cruise * 1.2 * dt ? calm + dt : 0
-    wanted = goal
-    const ahead = (goal - s) * dir
-    astern = ahead < -l * SLACK ? astern + dt : 0
-    const inWindow = pose.y > top - l / 2 && pose.y < top + view + l / 2
-    if (ahead > l * FAR || astern > ASTERN || (!inWindow && Math.abs(ahead) > l * SLACK)) leaving = true
-
-    if (leaving) {
-      // out of the window there is nothing to fade
-      seen = inWindow ? Math.max(0, seen - dt / FADE_OUT) : 0
-      if (seen === 0 && calm > CALM) {
-        const way = goal >= s ? 1 : -1
-        place(goal - way * l * LEAD, way)
-        v = Math.min(cruise, approach(l * LEAD, 1.5, l * BRAKE))
-        leaving = false
-      }
-    } else seen = Math.min(1, seen + dt / FADE_IN)
+    // fallen out of the window: she waits just beyond the edge she left by, bow towards it
+    const above = pose.y < top - l * EDGE
+    if (above || pose.y > top + view + l * EDGE) {
+      const way = above ? 1 : -1
+      const edge = spot(chart, above ? top - l * EDGE : top + view + l * EDGE).s
+      // only if the place she is wanted at lies that way
+      if ((goal - edge) * way > 0)
+        place(edge, way, Math.min(cruise, approach((goal - edge) * way, 1.5, l * BRAKE)), now)
+    }
 
     const gap = (goal - s) * dir
-    const target = gap > 0 ? Math.min(cruise, approach(gap, 1.5, l * BRAKE)) : 0
-    v = Math.max(0, v + clamp(target - v, -2 * l * BRAKE * dt, l * ACCEL * dt))
+    // she goes along with a page that moves on, and hurries when left behind
+    pace += (clamp(((goal - wanted) * dir) / dt, -2 * cruise, 2 * cruise) - pace) * Math.min(1, dt / 0.35)
+    wanted = goal
+    const onward = Math.max(0, pace)
+    const press = 1 + CATCH_UP * clamp(onward / cruise + gap / l - 0.5, 0, 1)
+    const target = gap > 0 ? Math.min(cruise * press, onward + approach(gap, 1.5, l * BRAKE)) : 0
+    v = Math.max(0, v + clamp(target - v, -2 * l * BRAKE * dt, 2.5 * l * ACCEL * dt))
     if (v === 0) return
     s += dir * v * dt
     put()
@@ -99,7 +88,7 @@ export function createShip(chart: Chart) {
     const stern = { x: pose.x + Math.sin(pose.a) * 0.2 * l, y: pose.y - Math.cos(pose.a) * 0.2 * l }
     const last = trail[trail.length - 1]
     if (Math.hypot(stern.x - last.x, stern.y - last.y) > l * 0.03) {
-      trail.push({ ...stern, t: now, e: v / cruise })
+      trail.push({ ...stern, t: now, e: Math.min(1, v / cruise) })
       if (trail.length > 400) trail.splice(0, 100)
     }
   }
@@ -112,7 +101,7 @@ export function createShip(chart: Chart) {
     const cos = Math.cos(a)
     const out: TrackPoint[] = []
     const step = 4.1 / steps
-    const live = v / cruise
+    const live = Math.min(1, v / cruise)
     const foam = (t: number, e: number) => e * (0.3 + 0.7 * Math.exp(-(now - t) / 4))
     const nose = 0.485 + 0.2
     let i = 0
@@ -151,10 +140,10 @@ export function createShip(chart: Chart) {
     steer,
     track,
     get place() {
-      return { x: pose.x, y: pose.y, a: pose.a, seen }
+      return { x: pose.x, y: pose.y, a: pose.a }
     },
     get resting() {
-      return v < 0.05 && !leaving && seen === 1
+      return v < 0.05
     },
   }
 }

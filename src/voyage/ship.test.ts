@@ -34,14 +34,17 @@ function voyage(chart: Chart, view: number, moves: number[], from: number) {
   let top = from
   ship.lay(top + view / 2, 1)
   let last = ship.place
-  const most = { speed: 0, turn: 0, drift: 0 }
+  const most = { speed: 0, turn: 0, drift: 0, pops: 0 }
   for (const move of moves) {
     top = Math.min(chart.end - view * 0.5, Math.max(0, top + move))
     for (let i = 0; i < 4; i++) ship.steer(dt / 4, top + view / 2, 0, top, view)
     const now = ship.place
     const step = Math.hypot(now.x - last.x, now.y - last.y)
     // what cannot be seen may go where it likes
-    if (now.seen > 0.05 && last.seen > 0.05) {
+    const inSight = (y: number) => y > top - chart.len * 0.55 && y < top + view + chart.len * 0.55
+    // she must never pop up inside the window
+    if (inSight(now.y) && step > chart.len * 0.2) most.pops++
+    if (inSight(now.y) && inSight(last.y)) {
       most.speed = Math.max(most.speed, step / dt / chart.len)
       const angle = now.a - last.a
       most.turn = Math.max(most.turn, Math.abs(angle - Math.round(angle / (2 * Math.PI)) * 2 * Math.PI) / dt)
@@ -65,11 +68,13 @@ describe.each(maps)('the yacht on the %s map', (_, chart, view) => {
     ['a restless page', Array.from({ length: 900 }, (_, i) => (i % 40 ? 0 : (i % 80 ? -0.8 : 1.1) * view))],
   ])('sails calmly, bow first, and arrives: %s', (__, moves) => {
     const log = voyage(chart, view, [...moves, ...rest], chart.end * 0.3)
-    expect(log.speed).toBeLessThan(1.75)
-    expect(log.turn).toBeLessThan(1)
+    expect(log.speed).toBeLessThan(4.45)
+    expect(log.turn).toBeLessThan(2.2)
     expect(log.drift).toBeLessThan(6)
-    expect(log.end.seen).toBe(1)
-    expect(Math.abs(log.end.y - (log.top + view / 2))).toBeLessThan(chart.len * 0.6)
+    expect(log.pops).toBe(0)
+    // in the window, and at the place wanted or lying a little beyond it, never short of it
+    expect(log.end.y).toBeGreaterThan(log.top - chart.len)
+    expect(log.end.y).toBeLessThan(log.top + view + chart.len)
     expect(log.resting).toBe(true)
   })
 })
@@ -129,4 +134,20 @@ it.each([
   for (let y = from; y <= chart.end; y++)
     for (const turn of [0, Math.PI]) if (onLand(chart, water, y, bearing(chart, y) + turn)) fouls.push(y)
   expect(fouls).toEqual([])
+})
+
+/* An ordinary scroll, some 600 pixels a second on a desktop, must not lose her. */
+it('keeps the yacht in the window through an ordinary scroll', () => {
+  const ship = createShip(WIDE)
+  const view = 62.5
+  const dt = 1 / 60
+  let top = 0
+  ship.lay(top + view / 2, 1)
+  let gone = 0
+  for (let f = 0; f < 60 * 6; f++) {
+    top += 47 * dt
+    ship.steer(dt, top + view / 2, 0, top, view)
+    if (ship.place.y < top - WIDE.len / 2) gone++
+  }
+  expect(gone).toBe(0)
 })

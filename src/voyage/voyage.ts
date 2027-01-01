@@ -76,10 +76,8 @@ export function startVoyage(fleet: HTMLElement) {
     if (ship.resting && scroll === seen && now - drawn < 32) return // resting water needs no more than 30 pictures a second
     drawn = now
     seen = scroll
-    const { x, y, a, seen: shown } = ship.place
+    const { x, y, a } = ship.place
     pose(boat, shade, x, y, a + Math.sin(time * 0.8) * 0.006, top)
-    boat.style.opacity = shown.toFixed(3)
-    shade.style.opacity = (shown * 0.5).toFixed(3)
     const covered = scroll >= cover
     canvas.style.visibility = covered ? 'hidden' : ''
     if (!covered)
@@ -91,7 +89,7 @@ export function startVoyage(fleet: HTMLElement) {
         time,
         track: (steps) => ship.track(time, steps),
         hull: chart.len * sizeAt(chart, y),
-        go: shown * (1 - ease((y - (chart.end - chart.len * 1.1)) / (chart.len * 1.05))),
+        go: 1 - ease((y - (chart.end - chart.len * 1.1)) / (chart.len * 1.05)),
         dry,
       })
   }
@@ -132,7 +130,6 @@ export function startVoyage(fleet: HTMLElement) {
     max = Math.max(1, root.scrollHeight - innerHeight)
     seen = -1
     for (const el of fleet.querySelectorAll('.moored')) el.remove()
-    boat.style.opacity = shade.style.opacity = ''
 
     if (!sail) {
       const y = firstBerth(chart)
