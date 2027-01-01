@@ -6,7 +6,7 @@ export default defineConfig({
   // the water is drawn in software: more browsers at once heat the machine and fail on time limits
   workers: 2,
   retries: 0,
-  reporter: 'list',
+  reporter: [['list'], ['./scripts/e2e-summary.mjs']],
   use: {
     baseURL: 'http://127.0.0.1:3103',
     trace: 'on-first-retry',
