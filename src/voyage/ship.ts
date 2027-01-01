@@ -153,8 +153,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
   }
 
   /** The shore pushes her off sideways: the push builds up and dies away, so she neither starts nor stops with a step. */
-  const fendOff = (dt: number, view: number, near: boolean) => {
-    const [dx, dy] = near ? offShore() : [0, 0]
+  const fendOff = (dt: number, view: number, near: boolean, aside: number) => {
+    const [dx, dy] = aside ? [aside, 0] : near ? offShore() : [0, 0]
     const speed = v * 1.5 + view * SHOVE
     const cx = dx * speed - shoveX
     const cy = dy * speed - shoveY
@@ -182,6 +182,15 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
   const turnSpeed = (rate: number, circle: number, view: number) =>
     clamp(Math.abs(rate) * tightTurn * l * circle, view * TURN_WAY * Math.min(1, circle), view * FAST)
 
+  /** Where she is after `run` more of the course, having come to it this far off and at this slope: she eases onto it. */
+  const rejoin = (from: number, way: number, off: number, slope: number, run: number, speed: number) => {
+    const k = 3 / Math.max(l, speed * 0.2)
+    const b = slope * -way + k * off
+    const q = Math.exp(-k * run)
+    const p = along(chart, from + way * run)
+    return { x: p.x + (off + b * run) * q, y: p.y, dx: p.dx, lean: (b - k * (off + b * run)) * q * -way }
+  }
+
   /** Open water under her whole hull all along the turn to this side, sailed as she will really sail it: the helm and
       her way take a while, so it is wider than the circle alone. */
   const fits = (way: number, circle: number, view: number) => {
@@ -205,14 +214,30 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       // off the map nothing says land, but a turn out there brings her back across the coast at its edge
       if (px < 0 || px > 100 || aground(px, py, -Math.sin(pa), Math.cos(pa))) return false
     }
+    // and on the way back onto the course, which may pass closer to a coast than the turn did
+    const here = spot(chart, py)
+    const slope = Math.tan(pa - bearing(chart, py) - to)
+    for (let run = l / 8; run <= l * 1.5; run += l / 8) {
+      const p = rejoin(here.s, -dir, px - here.x, slope, run, speed)
+      const heading = -Math.atan(p.dx) + Math.atan(p.lean) + to
+      if (aground(p.x, p.y, -Math.sin(heading), Math.cos(heading))) return false
+    }
     return true
   }
 
-  /** The widest circle that stays off the land, on the side asked for if it will do: how wide, and which way. */
+  /** The widest circle that stays off the land, on the side asked for if it will do: how wide, and which way. Where none
+      does from here, `aside` says which way to stand off first, to where one will. */
   const circle = (preferred: number, view: number) => {
-    for (const wide of [2.2, 1.7, 1.25, 0.85, 0.5, 0.2])
-      for (const way of [preferred, -preferred]) if (fits(way, wide, view)) return { way, wide }
-    return { way: preferred, wide: 0.2 }
+    const at = x
+    for (const off of [0, -3, 3, -6, 6, -9, 9])
+      for (const wide of [2.2, 1.7, 1.25, 0.85, 0.5, 0.2])
+        for (const way of [preferred, -preferred]) {
+          x = at + off
+          const clear = fits(way, wide, view)
+          x = at
+          if (clear) return { way, wide, aside: Math.sign(off) }
+        }
+    return { way: preferred, wide: 0.2, aside: 0 }
   }
 
   const steer = (dt: number, to: number, now: number, top: number, view: number) => {
@@ -246,7 +271,8 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     const small = wanted && !way
     if (small) way = x > 50 ? -1 : 1
     const found = wanted ? circle(way, view) : null
-    if (found) way = found.way
+    // no room to come about from here: she stands off first, and puts the helm over once there is
+    if (found) way = found.aside ? 0 : found.way
     if (way || (early && astern > 0.07)) {
       dir = -dir
       astern = 0
@@ -281,32 +307,25 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
       throttle(cruise(gap))
       let ds = v * dt
       if (ds > 0) {
-        const k = 3 / Math.max(l, v * 0.2)
-        const off = x - here.x // off the course, and its change per unit sailed
-        const m = lean * -dir
-        const b = m + k * off
-        const sail = () => {
-          const q = Math.exp(-k * ds)
-          const p = along(chart, here.s + dir * ds)
-          return { p, x: p.x + (off + b * ds) * q, q }
-        }
+        const off = x - here.x // off the course
+        const sail = () => rejoin(here.s, dir, off, lean, ds, v)
         let next = sail()
         // coming back onto the course counts towards her speed too
-        const run = Math.hypot(next.x - x, next.p.y - y)
+        const run = Math.hypot(next.x - x, next.y - y)
         if (run > v * dt) {
           ds *= (v * dt) / run
           next = sail()
         }
         x = next.x
-        y = next.p.y
-        lean = (b - k * (off + b * ds)) * next.q * -dir
-        a = -Math.atan(next.p.dx) + Math.atan(lean) + (dir > 0 ? 0 : side * Math.PI)
+        y = next.y
+        lean = next.lean
+        a = -Math.atan(next.dx) + Math.atan(lean) + (dir > 0 ? 0 : side * Math.PI)
       }
       w = 0
     }
 
     // a phone has land only towards the end of its chart
-    fendOff(dt, view, chart !== PHONE || y > 950)
+    fendOff(dt, view, chart !== PHONE || y > 950, found?.aside ?? 0)
 
     const helm = Math.sign(a - head) * Math.min(TURN_MOST * 1.15, approach(Math.abs(a - head), 9, TURN_ACCEL * 0.6))
     swing += clamp((helm - swing) / 0.05, -TURN_ACCEL, TURN_ACCEL) * dt
