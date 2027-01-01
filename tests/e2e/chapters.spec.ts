@@ -54,3 +54,24 @@ test('a link with a chapter in it opens at that chapter', async ({ page }) => {
   await page.goto('/#why')
   await expect(page.locator('#why h2')).toBeInViewport()
 })
+
+// the short last chapter is marked as soon as its words are in the window, not only once the page is at its end
+for (const [width, height] of [
+  [1280, 800],
+  [390, 844],
+] as const) {
+  test(`the last chapter is marked as soon as its top is in the window at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await gotoHome(page)
+    const contact = await page.evaluate(() => {
+      const el = document.getElementById('contact')!
+      return el.getBoundingClientRect().top + scrollY
+    })
+    const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+    // the top of the chapter just inside the lower part of the window, where the mark moves to it
+    const at = Math.min(max, Math.round(contact - height * 0.62 + 30))
+    expect(at).toBeLessThan(max)
+    await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), at)
+    await expect.poll(() => current(page)).toBe('#contact')
+  })
+}

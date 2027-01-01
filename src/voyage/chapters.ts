@@ -37,7 +37,6 @@ function current(ids: readonly string[]) {
     if (el && el.offsetTop + late <= line) now = i
   })
   if (scrollY >= longest() - 4) now = ids.length - 1
-  else if (now === ids.length - 1 && scrollY < longest() - innerHeight * 0.4) now--
   return ids[now] ?? null
 }
 

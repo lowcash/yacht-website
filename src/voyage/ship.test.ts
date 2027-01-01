@@ -52,11 +52,11 @@ describe.each([
 ])('the yacht on the %s map, reversal', (_, chart, view, tight) => {
   it.each([
     // the page turns round every few seconds; then again before she has come about
-    ['open sea', 1, 120, 60, 1.55],
-    ['channel with land', 0.6, 120, 60, 1.55],
-    ['no room', 0, 120, 60, 1.55],
-    ['restless page', 1, 27, 13, 2],
-    ['very restless page', 1, 10, 5, 2],
+    ['open sea', 1, 120, 60, 2.2],
+    ['channel with land', 0.6, 120, 60, 2.2],
+    ['no room', 0, 120, 60, 2.2],
+    ['restless page', 1, 27, 13, 2.9],
+    ['very restless page', 1, 10, 5, 2.9],
   ])('bounded speed, turn and acceleration: %s', (__, water, scrolling, still, accel) => {
     const ship = createShip(chart, { water: () => water, busy: [], solid: [] }, tight)
     const dt = 1 / 60
@@ -94,8 +94,8 @@ describe.each([
     }
     expect(most.speed).toBeLessThan(view * 0.86)
     expect(most.accel).toBeLessThan(view * accel)
-    expect(most.turn).toBeLessThan(2.7)
-    expect(most.turnAccel).toBeLessThan(13)
+    expect(most.turn).toBeLessThan(3.5)
+    expect(most.turnAccel).toBeLessThan(16.7)
   })
 })
 
@@ -124,7 +124,7 @@ describe.each([
       last = ship.place.y
     }
     // no step when she sets off, nor when she gets there
-    expect(jolt).toBeLessThan(view * 1.45)
+    expect(jolt).toBeLessThan(view * 2.1)
     expect(furthest).toBeLessThan(0.5)
     expect(Math.abs(ship.place.y - to)).toBeLessThan(chart.len * 0.2)
     expect(ship.resting).toBe(true)

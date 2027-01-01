@@ -5,11 +5,11 @@ import type { TrackPoint } from './water'
    wanted. Wanted astern of her, she puts the helm over, comes about in a tight arc and sails back bow first. */
 
 /** the most her rate of turn may change, in radians per second squared, and the fastest she turns, in radians a second */
-const TURN_ACCEL = 12.5
-const TURN_MOST = 2.3
+const TURN_ACCEL = 16
+const TURN_MOST = 3.0
 /** her fastest, and the most she speeds up or brakes, in windows a second (squared) */
 const FAST = 0.85
-const ACCEL = 1.4
+const ACCEL = 2.0
 /** the way she keeps on while coming about, and the push of the shore on her lying still (and how fast it builds and
     dies), in windows a second (squared) */
 const TURN_WAY = 0.15
@@ -245,7 +245,7 @@ export function createShip(chart: Chart, around: Surroundings, tightTurn: number
     const fast = view * FAST
     const aMax = view * ACCEL
     /** the fastest she may sail with this much of the course still ahead of her, and still stop there */
-    const cruise = (gap: number) => Math.min(fast, approach(gap, 2.5, aMax * 0.7))
+    const cruise = (gap: number) => Math.min(fast, approach(gap, 4, aMax * 0.7))
     // left behind the window's edge: she re-enters from there, already on her way, no faster than she can stop
     const enter = (at: number, way: 1 | -1) => {
       lay(at, way)
