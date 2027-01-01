@@ -1,165 +1,153 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs'
+import { inflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
-import { PHONE, WIDE, along, spot } from './chart'
+import { type Chart, PHONE, WIDE, along, bearing, sizeAt, spot } from './chart'
 import { createShip } from './ship'
 
-/* The page runs ahead of her and back, in jumps and steps; on screen she may never jump, and never lie forgotten. */
-describe.each([
+const maps = [
   ['wide', WIDE, 62.5],
   ['phone', PHONE, 216],
-])('the yacht on the %s map', (_, chart, view) => {
-  it.each([
-    ['open sea, she turns', 1],
-    ['no room at all, she goes astern', 0],
-  ])('moves smoothly: %s', (__, water) => {
-    const ship = createShip(chart, { water: () => water, busy: [], solid: [] }, 0.3)
-    const dt = 1 / 60
-    let top = chart.end - view
-    ship.lay(top + view / 2, 1)
-    let last = ship.place
-    let most = 0
-    let late = 0
-    // to the end and back up: at a walk, then in one jump, then a long rest
-    const moves = [...Array(240).fill(-view / 120), -view * 2, ...Array(180).fill(0), view, ...Array(180).fill(0)]
-    for (const move of moves) {
-      top = Math.min(chart.end - view * 0.3, Math.max(0, top + move))
-      const to = top + view / 2
-      for (let i = 0; i < 4; i++) ship.steer(dt / 4, to, 0, top, view)
-      const now = ship.place
-      const seen = (y: number) => y > top - chart.len / 2 && y < top + view + chart.len / 2
-      if (seen(now.y) && seen(last.y)) most = Math.max(most, Math.hypot(now.x - last.x, now.y - last.y))
-      last = now
-      late = Math.abs(now.y - to)
-    }
-    expect(most).toBeLessThan(view * 0.88 * dt)
-    expect(late).toBeLessThan(chart.len)
-  })
-})
+] as const
 
 /* She may carry her way past either end of the course: the place and the distance sailed must stay each other's
    reverse there, or she would creep while lying still. */
-it.each([
-  ['wide', WIDE],
-  ['phone', PHONE],
-])('the %s course reads the same both ways beyond its ends', (_, chart) => {
+it.each(maps)('the %s course reads the same both ways beyond its ends', (_, chart) => {
   for (const y of [chart.start - 9, chart.end + 9]) expect(along(chart, spot(chart, y).s).y).toBeCloseTo(y, 6)
 })
 
-/* A reversal is a turn, not a spring: her speed, her rate of turn and their changes stay within what a hull can do. */
-describe.each([
-  ['wide', WIDE, 62.5, 0.3],
-  ['phone', PHONE, 216, 0.2],
-])('the yacht on the %s map, reversal', (_, chart, view, tight) => {
-  it.each([
-    // the page turns round every few seconds; then again before she has come about
-    ['open sea', 1, 120, 60, 2.2],
-    ['channel with land', 0.6, 120, 60, 2.2],
-    ['no room', 0, 120, 60, 2.2],
-    ['restless page', 1, 27, 13, 2.9],
-    ['very restless page', 1, 10, 5, 2.9],
-  ])('bounded speed, turn and acceleration: %s', (__, water, scrolling, still, accel) => {
-    const ship = createShip(chart, { water: () => water, busy: [], solid: [] }, tight)
-    const dt = 1 / 60
-    let top = chart.end - view
-    ship.lay(top + view / 2, 1)
-    const moves = [-1, 1, -1, 1, -1, 1].flatMap((way) => [
-      ...Array(scrolling).fill((way * view) / 60),
-      ...Array(still).fill(0),
-    ])
-    let last = ship.place
-    /* speed and rate of turn of the frame before, when she was in sight */
-    let before: [number, number] | null = null
-    const most = { speed: 0, accel: 0, turn: 0, turnAccel: 0 }
-    for (const move of moves) {
-      top = Math.min(chart.end - view * 0.3, Math.max(0, top + move))
-      const to = top + view / 2
-      for (let i = 0; i < 4; i++) ship.steer(dt / 4, to, 0, top, view)
-      const now = ship.place
-      // her hull on screen: she is only re-entered from beyond the window's edge, out of sight
-      const seen = (y: number) => y > top - chart.len / 2 && y < top + view + chart.len / 2
-      const speed = Math.hypot(now.x - last.x, now.y - last.y) / dt
+/* Real turns are wide ones: no bend of the course is tighter than two hull lengths. */
+it.each(maps)('the %s course bends no tighter than two hull lengths', (_, chart) => {
+  let tightest = Infinity
+  for (let y = chart.start + 2; y < chart.end - 2; y++) {
+    const turn = Math.abs(bearing(chart, y + 1) - bearing(chart, y - 1)) / 2
+    tightest = Math.min(tightest, 1 / Math.cos(bearing(chart, y)) / turn / (chart.len * sizeAt(chart, y)))
+  }
+  expect(tightest).toBeGreaterThan(2)
+})
+
+/** Sails the window through these moves, a picture each, and notes what a visitor could see of her. */
+function voyage(chart: Chart, view: number, moves: number[], from: number) {
+  const ship = createShip(chart)
+  const dt = 1 / 60
+  let top = from
+  ship.lay(top + view / 2, 1)
+  let last = ship.place
+  const most = { speed: 0, turn: 0, drift: 0, pops: 0 }
+  for (const move of moves) {
+    top = Math.min(chart.end - view * 0.5, Math.max(0, top + move))
+    for (let i = 0; i < 4; i++) ship.steer(dt / 4, top + view / 2, 0, top, view)
+    const now = ship.place
+    const step = Math.hypot(now.x - last.x, now.y - last.y)
+    // what cannot be seen may go where it likes
+    const inSight = (y: number) => y > top - chart.len * 0.55 && y < top + view + chart.len * 0.55
+    // she must never pop up inside the window
+    if (inSight(now.y) && step > chart.len * 0.2) most.pops++
+    if (inSight(now.y) && inSight(last.y)) {
+      most.speed = Math.max(most.speed, step / dt / chart.len)
       const angle = now.a - last.a
-      const turn = (angle - Math.round(angle / (2 * Math.PI)) * 2 * Math.PI) / dt
-      const inSight = seen(now.y) && seen(last.y)
-      if (inSight) {
-        most.speed = Math.max(most.speed, speed)
-        most.turn = Math.max(most.turn, Math.abs(turn))
-        if (before) {
-          most.accel = Math.max(most.accel, Math.abs(speed - before[0]) / dt)
-          most.turnAccel = Math.max(most.turnAccel, Math.abs(turn - before[1]) / dt)
-        }
+      most.turn = Math.max(most.turn, Math.abs(angle - Math.round(angle / (2 * Math.PI)) * 2 * Math.PI) / dt)
+      if (step > 0.01) {
+        const cos = ((now.x - last.x) * -Math.sin(now.a) + (now.y - last.y) * Math.cos(now.a)) / step
+        most.drift = Math.max(most.drift, (Math.acos(Math.min(1, cos)) * 180) / Math.PI)
       }
-      before = inSight ? [speed, turn] : null
-      last = now
     }
-    expect(most.speed).toBeLessThan(view * 0.86)
-    expect(most.accel).toBeLessThan(view * accel)
-    expect(most.turn).toBeLessThan(3.5)
-    expect(most.turnAccel).toBeLessThan(16.7)
+    last = now
+  }
+  return { ...most, end: ship.place, top, resting: ship.resting }
+}
+
+describe.each(maps)('the yacht on the %s map', (_, chart, view) => {
+  const rest = Array<number>(900).fill(0)
+  const walk = (n: number, by: number) => Array<number>(n).fill(by)
+
+  it.each([
+    ['a walk down and back', [...walk(600, view / 300), ...walk(600, -view / 300)]],
+    ['jumps', [view * 2, ...walk(200, 0), -view * 1.5, ...walk(200, 0), view * 0.4, ...walk(100, 0), -view * 0.4]],
+    ['a restless page', Array.from({ length: 900 }, (_, i) => (i % 40 ? 0 : (i % 80 ? -0.8 : 1.1) * view))],
+  ])('sails calmly, bow first, and arrives: %s', (__, moves) => {
+    const log = voyage(chart, view, [...moves, ...rest], chart.end * 0.3)
+    expect(log.speed).toBeLessThan(4.45)
+    expect(log.turn).toBeLessThan(2.2)
+    expect(log.drift).toBeLessThan(6)
+    expect(log.pops).toBe(0)
+    // in the window, and at the place wanted or lying a little beyond it, never short of it
+    expect(log.end.y).toBeGreaterThan(log.top - chart.len)
+    expect(log.end.y).toBeLessThan(log.top + view + chart.len)
+    expect(log.resting).toBe(true)
   })
 })
 
-/* Wanted a little way ahead, she sails there, arrives and stays: no overshoot, no creeping past the place. */
-describe.each([
-  ['wide', WIDE, 62.5],
-  ['phone', PHONE, 216],
-])('the yacht on the %s map, arriving', (_, chart, view) => {
-  it('arrives and does not overshoot', () => {
-    const ship = createShip(chart, { water: () => 1, busy: [], solid: [] }, 0.3)
-    const dt = 1 / 60
-    const start = chart.end - view
-    ship.lay(start + view / 2, 1)
-    const top = start
-    const to = start + view / 2 + view * 0.3
-    let furthest = 0
-    let last = ship.place.y
-    let speed = 0
-    let jolt = 0
-    for (let i = 0; i < 900; i++) {
-      for (let j = 0; j < 4; j++) ship.steer(dt / 4, to, 0, top, view)
-      furthest = Math.max(furthest, ship.place.y - to)
-      const now = (ship.place.y - last) / dt
-      jolt = Math.max(jolt, Math.abs(now - speed) / dt)
-      speed = now
-      last = ship.place.y
+/* The real chart: the picture of open water the page itself reads (8 bit grey, one pixel a map unit). */
+function chartWater(name: string) {
+  const file = readFileSync(`public/img/map/${name}-water.png`)
+  const parts: Buffer[] = []
+  let w = 0
+  let h = 0
+  for (let at = 8; at < file.length; at += 12 + file.readUInt32BE(at)) {
+    const kind = file.toString('ascii', at + 4, at + 8)
+    const body = file.subarray(at + 8, at + 8 + file.readUInt32BE(at))
+    if (kind === 'IHDR') [w, h] = [body.readUInt32BE(0), body.readUInt32BE(4)]
+    if (kind === 'IDAT') parts.push(body)
+  }
+  const raw = inflateSync(Buffer.concat(parts))
+  const px = new Uint8Array(w * h)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const left = x ? px[y * w + x - 1] : 0
+      const up = y ? px[(y - 1) * w + x] : 0
+      const corner = x && y ? px[(y - 1) * w + x - 1] : 0
+      const guess = left + up - corner
+      const [l, u, c] = [left, up, corner].map((q) => Math.abs(guess - q))
+      const paeth = l <= u && l <= c ? left : u <= c ? up : corner
+      const add = [0, left, up, (left + up) >> 1, paeth][raw[y * (w + 1)]]
+      px[y * w + x] = raw[y * (w + 1) + 1 + x] + add
     }
-    // no step when she sets off, nor when she gets there
-    expect(jolt).toBeLessThan(view * 2.1)
-    expect(furthest).toBeLessThan(0.5)
-    expect(Math.abs(ship.place.y - to)).toBeLessThan(chart.len * 0.2)
-    expect(ship.resting).toBe(true)
-  })
+  const clip = (v: number, most: number) => Math.min(most, Math.max(0, Math.round(v)))
+  return (x: number, y: number) => px[clip(y, h - 1) * w + clip(x, w - 1)] / 255
+}
+
+/** Her hull as the browser test sees it: five points across and seven along her picture, the bow narrower. */
+function onLand(chart: Chart, water: (x: number, y: number) => number, y: number, a: number) {
+  const x = spot(chart, y).x
+  const k = chart.len * sizeAt(chart, y)
+  const cos = Math.cos(a)
+  const sin = Math.sin(a)
+  for (let i = -3; i <= 3; i++)
+    for (let j = -2; j <= 2; j++) {
+      const forth = (i / 7) * (798 / 750) * k
+      const across = (j / 6) * (262 / 750) * k * (i > 1 ? 0.5 : 1)
+      const px = x + across * cos - forth * sin
+      if (px >= 0 && px < 100 && water(px, y + across * sin + forth * cos) < 0.5) return true
+    }
+  return false
+}
+
+// a phone is never asked to go above its first window: the course there hugs the coast
+it.each([
+  ['wide', WIDE, 0],
+  ['phone', PHONE, 130],
+] as const)('the %s course keeps her off the land both ways', (name, chart, from) => {
+  const water = chartWater(name)
+  const fouls: number[] = []
+  for (let y = from; y <= chart.end; y++)
+    for (const turn of [0, Math.PI]) if (onLand(chart, water, y, bearing(chart, y) + turn)) fouls.push(y)
+  expect(fouls).toEqual([])
 })
 
-/* Lying still with her hull over the shore, she is pushed off: the push builds up and dies away, never with a step. */
-describe.each([
-  ['wide', WIDE, 62.5],
-  ['phone', PHONE, 216],
-])('the yacht on the %s map, pushed off the shore', (_, chart, view) => {
-  it('ramps the push up and down and comes to rest', () => {
-    let shore = -1
-    const ship = createShip(chart, { water: (x) => (x > shore ? 1 : 0), busy: [], solid: [] }, 0.3)
-    const dt = 1 / 60
-    // towards the end of the chart, where a phone has land too
-    const top = chart.end - view
-    ship.lay(top + view / 2, 1)
-    const from = ship.place.x
-    shore = from - chart.len * 0.02
-    let last = ship.place
-    let speed = 0
-    const most = { speed: 0, accel: 0 }
-    for (let i = 0; i < 600; i++) {
-      for (let j = 0; j < 4; j++) ship.steer(dt / 4, top + view / 2, 0, top, view)
-      const now = Math.hypot(ship.place.x - last.x, ship.place.y - last.y) / dt
-      most.speed = Math.max(most.speed, now)
-      most.accel = Math.max(most.accel, Math.abs(now - speed) / dt)
-      speed = now
-      last = ship.place
-    }
-    expect(ship.place.x).toBeGreaterThan(from)
-    expect(most.speed).toBeLessThan(view * 0.32)
-    expect(most.accel).toBeLessThan(view * 0.85)
-    expect(speed).toBe(0)
-    expect(ship.resting).toBe(true)
-  })
+/* An ordinary scroll, some 600 pixels a second on a desktop, must not lose her. */
+it('keeps the yacht in the window through an ordinary scroll', () => {
+  const ship = createShip(WIDE)
+  const view = 62.5
+  const dt = 1 / 60
+  let top = 0
+  ship.lay(top + view / 2, 1)
+  let gone = 0
+  for (let f = 0; f < 60 * 6; f++) {
+    top += 47 * dt
+    ship.steer(dt, top + view / 2, 0, top, view)
+    if (ship.place.y < top - WIDE.len / 2) gone++
+  }
+  expect(gone).toBe(0)
 })

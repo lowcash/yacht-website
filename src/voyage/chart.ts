@@ -74,11 +74,11 @@ function draw(map: Pick<Chart, 'len' | 'size' | 'water' | 'tall'>, way: Point[])
   return { ...map, start, end, x, s }
 }
 
-/* Always onward, wide turns, clear of every pontoon, jetty, island and frame. Redraw both when the map pictures change. */
+/* Always onward, no bend tighter than two hull lengths, clear of every pontoon, jetty, island and frame. Redraw both when the map pictures change. */
 // prettier-ignore
 export const WIDE = draw(
   { len: 14.5, size: [[292, 1], [366, 0.75]], water: '/img/map/wide-water.png', tall: 458 },
-  [[-60, 82], [0, 74], [33, 62], [48, 58.5], [64, 57], [80, 56.5], [93, 58.5], [105, 66.5], [117, 69], [140, 70], [152, 74], [164, 77], [176, 78], [190, 78], [204, 76], [214, 64], [224, 50], [235, 46], [246, 48], [256, 52.5], [265, 55], [276, 55.5], [298, 56.5], [320, 57], [338, 55.3], [350, 51], [360, 47.5], [378, 40.5], [398, 35], [410, 34]],
+  [[-60,82],[0,74],[15,68.5],[30,63],[45,59],[60,57.4],[75,55.9],[90,58.3],[105,66.1],[120,69],[135,69.2],[150,73.3],[165,77.2],[180,78.9],[195,76.9],[210,67.4],[225,53.7],[240,47.6],[255,49],[270,55],[285,56.5],[300,56.5],[315,57],[330,56.7],[345,52.9],[360,47.5],[375,41.6],[390,36.6],[410,34]],
 )
 // prettier-ignore
 export const PHONE = draw(
