@@ -38,7 +38,7 @@ export function startVoyage(fleet: HTMLElement) {
   let cover = 0
   let dry: Print[] = []
   const around: Surroundings = { water: () => 1, busy: [], solid: [] }
-  let ship = createShip(chart, around, 0.3)
+  let ship = createShip(chart, around)
   let last = 0
   let drawn = 0
   let seen = -1
@@ -181,7 +181,7 @@ export function startVoyage(fleet: HTMLElement) {
       height,
       phone.matches ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 1.25) * Math.min(1, 1700 / width),
     )
-    ship = createShip(chart, around, chart === PHONE ? 0.2 : 0.3)
+    ship = createShip(chart, around)
     ship.lay(goal(clamp(scrollY, 0, max)), 1)
     cast()
   }
