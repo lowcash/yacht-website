@@ -51,6 +51,9 @@ export function createShip(chart: Chart, open: (x: number, y: number) => boolean
   /** sailed since she last lay on the course, and her sideways offset from it when that began */
   let back = REJOIN * l
   let off = 0
+  /** where she waits to come back in, beyond the top and the bottom edge of the window */
+  let waitTop: number | null = null
+  let waitBottom: number | null = null
   /** the circle she is turning on: where it starts, the way she lies from it, and how far round she has gone */
   let turn: { p: V; f: V; sig: 1 | -1; phi: number } | null = null
   let trail: { x: number; y: number; t: number; e: number }[] = []
@@ -199,15 +202,25 @@ export function createShip(chart: Chart, open: (x: number, y: number) => boolean
     // she comes about where she is when she is wanted astern, and only then (if she cannot) she waits beyond the edge
     // she left by: fallen out of the window, she sails back in over that edge, bow towards the window
     if (!turn && back >= REJOIN * l && (goal - s) * dir < -TURN_AT * l) begin()
+    // the place she waits at beyond an edge goes with the window, but when the window moves away from her it follows
+    // no faster than a window a second, or a fast scroll would drag her along by jumps. It never comes nearer the
+    // window than `want`, and left more than a whole window behind, out of all sight, it simply moves there.
+    const follow = (wait: number | null, want: number, out: 1 | -1) => {
+      const lag = wait === null ? 0 : (wait - want) * out
+      return lag > 0 && lag <= view ? want + out * Math.max(0, lag - view * dt) : want
+    }
+    waitTop = follow(waitTop, top - l * EDGE, -1)
+    waitBottom = follow(waitBottom, top + view + l * EDGE, 1)
     const above = pose.y < top - l * EDGE
     if (above || pose.y > top + view + l * EDGE) {
       const way = above ? 1 : -1
-      const edge = spot(chart, above ? top - l * EDGE : top + view + l * EDGE).s
+      // and never astern of where she already is
+      const at = spot(chart, above ? Math.max(waitTop, pose.y) : Math.min(waitBottom, pose.y)).s
       const turning =
         dir === -way && (turn !== null || (back >= REJOIN * l && (goal - s) * dir < -TURN_AT * l && begin()))
       // only if the place she is wanted at lies that way
-      if ((goal - edge) * way > 0 && !turning)
-        place(edge, way, Math.min(cruise, approach((goal - edge) * way, 1.5, l * BRAKE)), now)
+      if ((goal - at) * way > 0 && !turning)
+        place(at, way, Math.min(cruise, approach((goal - at) * way, 1.5, l * BRAKE)), now)
     }
 
     const gap = (goal - s) * dir

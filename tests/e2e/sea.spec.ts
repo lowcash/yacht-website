@@ -134,6 +134,11 @@ test('the yacht never runs aground, turning back and forth anywhere on the page'
 // However fast the page is scrolled, she never jumps: between two frames she moves on the map by a bounded step.
 test('the yacht never jumps, however the page is scrolled', async ({ page }) => {
   test.setTimeout(120_000)
+  // a slow runner (CI) draws each frame more slowly: CPU_SLOW=4 makes this machine as slow as one
+  if (process.env.CPU_SLOW && test.info().project.name === 'desktop-chrome') {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU_SLOW) })
+  }
   await gotoHome(page)
   const worst = await page.evaluate(async () => {
     const boat = document.querySelector<HTMLElement>('.boat')!
