@@ -28,6 +28,7 @@ export const yacht = () => {
     x: (boat.x + boat.width / 2) / unit,
     y: (boat.y + boat.height / 2 + scrollY) / unit,
     heading: Math.atan2(m.b, m.a),
+    seen: Number(getComputedStyle(document.querySelector('.boat')!).opacity),
   }
 }
 

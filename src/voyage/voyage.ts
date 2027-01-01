@@ -1,7 +1,7 @@
 import { asset } from '../lib/asset'
 import { type Chart, PHONE, WIDE, bearing, clamp, ease, sizeAt, spot } from './chart'
 import { phone, stillness } from './media'
-import { type Area, type Surroundings, createShip } from './ship'
+import { createShip } from './ship'
 import { type Print, createWater } from './water'
 
 /** Where she lies in the first window, in map units (the same places are in index.css for the page before scripts). */
@@ -37,8 +37,7 @@ export function startVoyage(fleet: HTMLElement) {
   /** from this scroll on there is no map left in the window */
   let cover = 0
   let dry: Print[] = []
-  const around: Surroundings = { water: () => 1, busy: [], solid: [] }
-  let ship = createShip(chart, around)
+  let ship = createShip(chart)
   let last = 0
   let drawn = 0
   let seen = -1
@@ -77,8 +76,10 @@ export function startVoyage(fleet: HTMLElement) {
     if (ship.resting && scroll === seen && now - drawn < 32) return // resting water needs no more than 30 pictures a second
     drawn = now
     seen = scroll
-    const { x, y, a } = ship.place
+    const { x, y, a, seen: shown } = ship.place
     pose(boat, shade, x, y, a + Math.sin(time * 0.8) * 0.006, top)
+    boat.style.opacity = shown.toFixed(3)
+    shade.style.opacity = (shown * 0.5).toFixed(3)
     const covered = scroll >= cover
     canvas.style.visibility = covered ? 'hidden' : ''
     if (!covered)
@@ -90,7 +91,7 @@ export function startVoyage(fleet: HTMLElement) {
         time,
         track: (steps) => ship.track(time, steps),
         hull: chart.len * sizeAt(chart, y),
-        go: 1 - ease((y - (chart.end - chart.len * 1.1)) / (chart.len * 1.05)),
+        go: shown * (1 - ease((y - (chart.end - chart.len * 1.1)) / (chart.len * 1.05))),
         dry,
       })
   }
@@ -105,26 +106,15 @@ export function startVoyage(fleet: HTMLElement) {
     run = requestAnimationFrame(frame)
   }
 
-  /** One picture says where open water is: for the light on it, and for the ship's choice of a turn. */
+  /* the picture of open water, for the light on it */
   let charted: Chart | null = null
   const readWater = () => {
     if (charted === chart) return
     const asked = (charted = chart)
-    around.water = () => 1
     water?.dropMask()
     const image = new Image()
     image.onload = () => {
-      if (charted !== asked || signal.aborted) return
-      water?.setMask(image)
-      const w = image.width
-      const h = image.height
-      const ctx = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d')
-      if (!ctx) return
-      ctx.drawImage(image, 0, 0)
-      const px = ctx.getImageData(0, 0, w, h).data
-      around.water = (x, y) =>
-        px[4 * (clamp(Math.round((y / asked.tall) * h), 0, h - 1) * w + clamp(Math.round((x / 100) * w), 0, w - 1))] /
-        255
+      if (charted === asked && !signal.aborted) water?.setMask(image)
     }
     image.src = asset(asked.water)
   }
@@ -142,6 +132,7 @@ export function startVoyage(fleet: HTMLElement) {
     max = Math.max(1, root.scrollHeight - innerHeight)
     seen = -1
     for (const el of fleet.querySelectorAll('.moored')) el.remove()
+    boat.style.opacity = shade.style.opacity = ''
 
     if (!sail) {
       const y = firstBerth(chart)
@@ -165,14 +156,6 @@ export function startVoyage(fleet: HTMLElement) {
       charted = null
     }
     readWater()
-    const onMap = (b: DOMRect): Area => [
-      b.left / unit,
-      (b.top + scrollY) / unit,
-      b.right / unit,
-      (b.bottom + scrollY) / unit,
-    ]
-    around.busy = all('.scene > *').map(onMap)
-    around.solid = all('.film, .start .btn, .start .lead, .scene > :not(.start, .cue)').map(onMap)
     // no light on the water where a print lies on it
     dry = all('.film, .start .btn').map((b) => [b.left, b.top + scrollY, b.width, b.height])
     cover = (document.getElementById('contact')?.offsetTop ?? max) + 10 * unit
@@ -181,7 +164,7 @@ export function startVoyage(fleet: HTMLElement) {
       height,
       phone.matches ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 1.25) * Math.min(1, 1700 / width),
     )
-    ship = createShip(chart, around)
+    ship = createShip(chart)
     ship.lay(goal(clamp(scrollY, 0, max)), 1)
     cast()
   }

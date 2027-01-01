@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test'
 import { gotoHome, slowMachine, yacht } from './helpers'
 
 for (const slow of [false, true])
-  test(`the yacht sails down with the scroll and comes back, always bow first${slow ? ' on a slow machine' : ''}`, async ({
+  test(`the yacht follows the scroll and comes back, always bow first${slow ? ' on a slow machine' : ''}`, async ({
     page,
   }) => {
-    // 360 frames of software-drawn water are slow when the whole suite runs at once
-    test.setTimeout(150_000)
+    // a few hundred frames of software-drawn water are slow when the whole suite runs at once
+    test.setTimeout(420_000)
     if (slow) await slowMachine(page)
     await gotoHome(page)
     const start = await page.evaluate(yacht)
@@ -18,16 +18,17 @@ for (const slow of [false, true])
       let moving = 0
       let astern = 0
       let furthest = 0
-      for (let i = 0; i <= 360; i++) {
-        const at = i <= 180 ? i / 180 : 2 - i / 180
-        scrollTo({ top: most * at, behavior: 'instant' })
+      // down in eight steps and back, a rest after each: long enough for her to sail or to come back
+      for (let i = 0; i <= 16 * 90; i++) {
+        const step = Math.floor(i / 90)
+        if (i % 90 === 0) scrollTo({ top: (most * (step <= 8 ? step : 16 - step)) / 8, behavior: 'instant' })
         await new Promise(requestAnimationFrame)
         const now = look()
         const dx = now.x - last.x
         const dy = now.y - last.y
         const far = Math.hypot(dx, dy)
-        // a longer jump is the yacht entering the window again from its edge
-        if (far > 0.05 && far < 12) {
+        // a faded-out yacht may move as she likes: she comes back close to where she is wanted
+        if (far > 0.05 && now.seen > 0.05 && last.seen > 0.05) {
           moving++
           if (-Math.sin(now.heading) * dx + Math.cos(now.heading) * dy < -0.05) astern++
         }
