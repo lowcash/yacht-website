@@ -65,8 +65,8 @@ describe.each(maps)('the yacht on the %s map', (_, chart, view) => {
     ['a restless page', Array.from({ length: 900 }, (_, i) => (i % 40 ? 0 : (i % 80 ? -0.8 : 1.1) * view))],
   ])('sails calmly, bow first, and arrives: %s', (__, moves) => {
     const log = voyage(chart, view, [...moves, ...rest], chart.end * 0.3)
-    expect(log.speed).toBeLessThan(1.2)
-    expect(log.turn).toBeLessThan(0.75)
+    expect(log.speed).toBeLessThan(1.75)
+    expect(log.turn).toBeLessThan(1)
     expect(log.drift).toBeLessThan(6)
     expect(log.end.seen).toBe(1)
     expect(Math.abs(log.end.y - (log.top + view / 2))).toBeLessThan(chart.len * 0.6)

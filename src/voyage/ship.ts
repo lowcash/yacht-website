@@ -2,15 +2,15 @@ import { type Chart, along, bearing, clamp, sizeAt, spot } from './chart'
 import type { TrackPoint } from './water'
 
 /* She is a boat, not a slider. The scroll only says where she is wanted; she sails there along the course, which lies in
-   open water and bends no tighter than two hull lengths, at a calm pace and always bow first. She never races and never
+   open water and bends no tighter than two hull lengths, at an unhurried pace and always bow first. She never races and never
    spins: wanted far away, or astern for good, she fades out and comes back close to the place, already under way. */
 
 /** in hull lengths a second (squared): her cruising speed, and the most she gathers or loses */
-const CRUISE = 1.15
-const ACCEL = 0.6
-const BRAKE = 0.7
+const CRUISE = 1.7
+const ACCEL = 0.8
+const BRAKE = 0.9
 /** in hull lengths: further ahead than this is not sailed; how far astern is let pass; how far short she comes back */
-const FAR = 4
+const FAR = 6
 const SLACK = 0.5
 const LEAD = 0.9
 /** seconds: astern this long is no passing correction; the page must be this calm for her return; the two fades */
