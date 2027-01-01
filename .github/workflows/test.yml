@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -26,9 +26,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: Lint
         run: pnpm run lint
@@ -48,13 +45,42 @@ jobs:
       - name: Check formatting
         run: pnpm run format:check
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-chrome, mobile-safari]
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser (chromium)
+        if: matrix.project == 'desktop-chrome'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Playwright browser (webkit)
+        if: matrix.project == 'mobile-safari'
+        run: pnpm exec playwright install --with-deps webkit
+
       - name: Run E2E tests
-        run: pnpm run test:e2e
+        run: pnpm run test:e2e --project=${{ matrix.project }}
 
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: ci-artifacts
+          name: ci-artifacts-${{ matrix.project }}
           path: |
             playwright-report/
             test-results/
