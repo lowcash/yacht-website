@@ -140,7 +140,7 @@ export function startVoyage(fleet: HTMLElement) {
     chart = phone.matches ? PHONE : WIDE
     root.classList.toggle('sail', sail)
     // the chart, which on a very wide window lies in the middle of it
-    const { clientWidth: width, offsetLeft: margin } = document.body
+    const { clientWidth: width, offsetLeft: margin } = document.querySelector('main') ?? document.body
     unit = width / 100
     root.style.setProperty('--len', `${chart.len * unit}px`)
     root.style.setProperty('--u', `${unit}px`)

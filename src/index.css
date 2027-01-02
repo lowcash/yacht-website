@@ -31,10 +31,11 @@
   /* the pink dark enough to be read on the white margin */
   --pink-ink: #cf1470;
   --stripe: #ff4f9e;
-  --gutter: clamp(20px, 5vw, 120px);
+  --gutter: clamp(20px, 5vw, 72px);
+  --side: max(0px, (100% - var(--wide)) / 2);
   --top: 80px;
-  --wide: 1920px; /* the chart grows with the window up to here, then lies in the middle of it in a white margin */
-  --u: min(1vw, 19.2px); /* script sets the exact value, without the scrollbar */
+  --wide: 1440px; /* the content column; on a wider window only the sea goes on, to both sides */
+  --u: min(1vw, 14.4px); /* script sets the exact value, without the scrollbar */
   --sec: calc(5 * var(--u)); /* the one vertical padding of every section */
   --scale: 5px;
   --neat: linear-gradient(90deg, var(--deep) 25%, #fff 25% 75%, var(--deep) 75%);
@@ -53,21 +54,13 @@ html {
   overscroll-behavior-y: none;
 }
 body {
-  max-width: var(--wide);
-  margin: 0 auto;
+  margin: 0;
   position: relative;
   overflow-x: clip;
   background: var(--deep);
   color: #fff;
   font: 400 18px/1.5 var(--body);
   -webkit-font-smoothing: antialiased;
-}
-@media (min-width: 1944px) {
-  body {
-    box-shadow:
-      0 0 0 10px #fff,
-      0 0 70px 10px rgb(4 26 44 / 0.6);
-  }
 }
 h1,
 h2,
@@ -147,10 +140,8 @@ em {
   position: fixed;
   z-index: 20;
   inset: 0 0 auto;
-  max-width: var(--wide);
-  margin-inline: auto;
   height: var(--top);
-  padding: 0 var(--gutter) var(--scale);
+  padding: 0 calc(var(--side) + var(--gutter)) var(--scale);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -214,7 +205,33 @@ em {
   z-index: 0;
   inset: 0;
   overflow: hidden;
+}
+/* the chart itself, as wide as the content; its mirror images carry the water on to both sides */
+.tiles {
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+  max-width: var(--wide);
   container-type: inline-size;
+}
+.mirror {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--wide);
+  container-type: inline-size;
+  scale: -1 1;
+}
+.mirror.port {
+  left: calc(var(--side) - var(--wide));
+}
+.mirror.starboard {
+  left: calc(var(--side) + var(--wide));
+}
+@media (max-width: 1440px) {
+  .mirror {
+    display: none;
+  }
 }
 .sea picture {
   position: absolute;
@@ -241,9 +258,9 @@ em {
   left: 0;
   right: 0;
   top: 0;
-  height: 60cqw;
+  height: calc(60 * var(--u));
   background: radial-gradient(
-    70cqw 40cqw at 18cqw 27cqw,
+    calc(70 * var(--u)) calc(40 * var(--u)) at calc(var(--side) + 18 * var(--u)) calc(27 * var(--u)),
     rgb(8 58 84 / 0.72),
     rgb(8 58 84 / 0.42) 50%,
     rgb(8 58 84 / 0)
@@ -255,9 +272,14 @@ em {
   z-index: 1;
   left: 0;
   right: 0;
-  top: 396cqw;
+  top: calc(396 * var(--u));
   bottom: 0;
-  background: linear-gradient(to bottom, rgb(15 42 73 / 0), rgb(15 42 73 / 0.55) 14cqw, var(--deep) 27cqw);
+  background: linear-gradient(
+    to bottom,
+    rgb(15 42 73 / 0),
+    rgb(15 42 73 / 0.55) calc(14 * var(--u)),
+    var(--deep) calc(27 * var(--u))
+  );
 }
 
 /* ---------- the yacht and her wake: a still layer over the moving sea, under the words ---------- */
@@ -304,6 +326,8 @@ em {
 /* ---------- words ---------- */
 main {
   position: relative;
+  max-width: var(--wide);
+  margin-inline: auto;
 } /* no stacking context here: films and words must reach either side of the yacht */
 .scene {
   position: relative;
@@ -1002,8 +1026,13 @@ a,
     );
   }
   .sea::after {
-    top: 1205cqw;
-    background: linear-gradient(to bottom, rgb(15 42 73 / 0), rgb(15 42 73 / 0.55) 26cqw, var(--deep) 56cqw);
+    top: calc(1205 * var(--u));
+    background: linear-gradient(
+      to bottom,
+      rgb(15 42 73 / 0),
+      rgb(15 42 73 / 0.55) calc(26 * var(--u)),
+      var(--deep) calc(56 * var(--u))
+    );
   }
   .scene {
     gap: calc(4.4 * var(--u));

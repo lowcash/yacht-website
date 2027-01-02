@@ -174,21 +174,31 @@ function TopBar({ active }: { active: string | null }) {
 const WIDE_TILES = 6
 
 /** The aerial map under the whole page: six tiles on wide screens (index.css hides the rest), eight on phones. */
-function Sea() {
+function Tiles({ side = '' }: { side?: '' | 'port' | 'starboard' }) {
   return (
-    <div className='sea' aria-hidden='true'>
+    <div className={side ? `mirror ${side}` : 'tiles'}>
       {[1, 2, 3, 4, 5, 6, 7, 8].map((tile, i) => (
         <picture key={tile} style={{ '--i': i } as React.CSSProperties}>
           <source media='(max-width: 700px)' srcSet={asset(`/img/map/phone-${tile}.webp`)} />
           <img
             src={asset(`/img/map/${tile <= WIDE_TILES ? 'wide' : 'phone'}-${tile}.webp`)}
             alt=''
-            loading={i ? 'lazy' : undefined}
-            fetchPriority={i ? undefined : 'high'}
+            loading={i || side ? 'lazy' : undefined}
+            fetchPriority={i || side ? undefined : 'high'}
             decoding='async'
           />
         </picture>
       ))}
+    </div>
+  )
+}
+
+function Sea() {
+  return (
+    <div className='sea' aria-hidden='true'>
+      <Tiles />
+      <Tiles side='port' />
+      <Tiles side='starboard' />
     </div>
   )
 }
