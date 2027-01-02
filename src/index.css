@@ -205,8 +205,24 @@ em {
   z-index: 0;
   inset: 0;
   overflow: hidden;
+  /* the colour of the water along the left edge of the chart, top to bottom */
+  background: linear-gradient(
+    #01585c calc(5 * var(--u)),
+    #248d9a calc(42 * var(--u)),
+    #085367 calc(80 * var(--u)),
+    #07475d calc(117 * var(--u)),
+    #064a5c calc(154 * var(--u)),
+    #076371 calc(192 * var(--u)),
+    #0b7d90 calc(229 * var(--u)),
+    #09697d calc(266 * var(--u)),
+    #055b77 calc(304 * var(--u)),
+    #036383 calc(341 * var(--u)),
+    #036a84 calc(378 * var(--u)),
+    #035679 calc(415 * var(--u)),
+    #076582 calc(453 * var(--u))
+  );
 }
-/* the chart itself, as wide as the content; its mirror images carry the water on to both sides */
+/* the chart itself, as wide as the content */
 .tiles {
   position: absolute;
   inset: 0;
@@ -214,23 +230,11 @@ em {
   max-width: var(--wide);
   container-type: inline-size;
 }
-.mirror {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: var(--wide);
-  container-type: inline-size;
-  scale: -1 1;
-}
-.mirror.port {
-  left: calc(var(--side) - var(--wide));
-}
-.mirror.starboard {
-  left: calc(var(--side) + var(--wide));
-}
-@media (max-width: 1440px) {
-  .mirror {
-    display: none;
+/* a wider window: the chart melts into open water at both sides, and so does the light the script lays on it */
+@media (min-width: 1441px) {
+  .tiles,
+  .fleet canvas {
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
   }
 }
 .sea picture {
