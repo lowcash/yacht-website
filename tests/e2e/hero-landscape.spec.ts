@@ -32,7 +32,8 @@ test('back at the top the yacht stays bow up, and on the way down she comes abou
   await page.waitForTimeout(1500)
   expect(await down()).toBeLessThan(-0.9)
   const before = await page.evaluate(yacht)
-  await page.evaluate(() => scrollTo({ top: innerHeight, behavior: 'instant' }))
+  // short enough to leave her in the window: out of sight she comes in without a turn
+  await page.evaluate(() => scrollTo({ top: innerHeight * 0.4, behavior: 'instant' }))
   let aside = 0
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(50)

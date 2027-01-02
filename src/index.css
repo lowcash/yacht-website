@@ -33,7 +33,8 @@
   --stripe: #ff4f9e;
   --gutter: clamp(20px, 5vw, 120px);
   --top: 80px;
-  --u: 1vw; /* script sets the exact value, without the scrollbar */
+  --wide: 1920px; /* the chart grows with the window up to here, then lies in the middle of it in a white margin */
+  --u: min(1vw, 19.2px); /* script sets the exact value, without the scrollbar */
   --sec: calc(5 * var(--u)); /* the one vertical padding of every section */
   --scale: 5px;
   --neat: linear-gradient(90deg, var(--deep) 25%, #fff 25% 75%, var(--deep) 75%);
@@ -52,13 +53,21 @@ html {
   overscroll-behavior-y: none;
 }
 body {
-  margin: 0;
+  max-width: var(--wide);
+  margin: 0 auto;
   position: relative;
   overflow-x: clip;
   background: var(--deep);
   color: #fff;
   font: 400 18px/1.5 var(--body);
   -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 1944px) {
+  body {
+    box-shadow:
+      0 0 0 10px #fff,
+      0 0 70px 10px rgb(4 26 44 / 0.6);
+  }
 }
 h1,
 h2,
@@ -138,6 +147,8 @@ em {
   position: fixed;
   z-index: 20;
   inset: 0 0 auto;
+  max-width: var(--wide);
+  margin-inline: auto;
   height: var(--top);
   padding: 0 var(--gutter) var(--scale);
   display: flex;
@@ -254,8 +265,10 @@ em {
   position: fixed;
   z-index: 2;
   left: 0;
+  right: 0;
   top: 0;
-  width: 100%;
+  max-width: var(--wide);
+  margin-inline: auto;
   height: 100vh;
   height: 100lvh;
   overflow: hidden;
@@ -285,7 +298,7 @@ em {
   opacity: 0.5;
 }
 :root {
-  --len: 14.5vw;
+  --len: calc(14.5 * var(--u));
 }
 
 /* ---------- words ---------- */
@@ -1179,10 +1192,14 @@ a,
 
 /* until the script takes the helm, and without it: the yacht lies at her first berth on the map */
 .boat {
-  transform: translate3d(62vw, min(33vw, 70lvh), 0) translate(-50%, -50%) rotate(17.1deg);
+  transform: translate3d(calc(62 * var(--u)), min(calc(33 * var(--u)), 70lvh), 0) translate(-50%, -50%) rotate(17.1deg);
 }
 .shade {
-  transform: translate3d(calc(62vw - 0.075 * var(--len)), calc(min(33vw, 70lvh) + 0.05 * var(--len)), 0)
+  transform: translate3d(
+      calc(62 * var(--u) - 0.075 * var(--len)),
+      calc(min(calc(33 * var(--u)), 70lvh) + 0.05 * var(--len)),
+      0
+    )
     translate(-50%, -50%) rotate(17.1deg);
 }
 @media (max-width: 700px) {

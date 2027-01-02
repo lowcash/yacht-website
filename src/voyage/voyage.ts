@@ -139,7 +139,8 @@ export function startVoyage(fleet: HTMLElement) {
     const sail = !stillness.matches
     chart = phone.matches ? PHONE : WIDE
     root.classList.toggle('sail', sail)
-    const width = root.clientWidth
+    // the chart, which on a very wide window lies in the middle of it
+    const { clientWidth: width, offsetLeft: margin } = document.body
     unit = width / 100
     root.style.setProperty('--len', `${chart.len * unit}px`)
     root.style.setProperty('--u', `${unit}px`)
@@ -171,7 +172,7 @@ export function startVoyage(fleet: HTMLElement) {
     }
     readWater()
     // no light on the water where a print lies on it
-    dry = all('.film, .start .btn').map((b) => [b.left, b.top + scrollY, b.width, b.height])
+    dry = all('.film, .start .btn').map((b) => [b.left - margin, b.top + scrollY, b.width, b.height])
     cover = (document.getElementById('contact')?.offsetTop ?? max) + 10 * unit
     water?.size(
       width,
